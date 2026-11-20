@@ -1,0 +1,82 @@
+<div class="modal-backdrop" (click)="onBackdropClick($event)" role="dialog" aria-modal="true" aria-labelledby="perfil-title">
+  <section class="pq-panel pq-panel--neon-cyan modal-card">
+    
+    <!-- Cabecera del Modal -->
+    <header class="modal-header">
+      <h2 id="perfil-title" class="pq-section-header">👤 PERFIL DEL AVENTURERO</h2>
+      <button type="button" class="close-btn" (click)="closeModal()" aria-label="Cerrar perfil">
+        ✕
+      </button>
+    </header>
+
+    <!-- Identidad y Nivel -->
+    <div class="profile-hero">
+      <div class="profile-avatar" aria-hidden="true">{{ player().avatar }}</div>
+      <div class="profile-meta">
+        <div class="profile-name-row">
+          <h3 class="profile-name">{{ player().username }}</h3>
+          <span class="pq-badge pq-badge--level">NIVEL {{ player().level | number:'2.0-0' }}</span>
+        </div>
+        <p class="profile-rank">{{ player().rank }}</p>
+
+        <div class="profile-xp">
+          <div class="profile-xp__labels">
+            <span>Experiencia (XP)</span>
+            <strong class="xp-val">{{ player().xp }} / {{ player().maxXp }} XP</strong>
+          </div>
+          <div class="pq-progress">
+            <div class="pq-progress__fill" [style.width.%]="xpPercent"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Estadísticas rápidas -->
+    <div class="stats-grid">
+      <div class="stat-box">
+        <span class="stat-box__icon">🔥</span>
+        <strong class="stat-box__value">{{ player().streak }} día</strong>
+        <span class="stat-box__label">Racha activa</span>
+      </div>
+      <div class="stat-box">
+        <span class="stat-box__icon">🛡️</span>
+        <strong class="stat-box__value">{{ player().missionsDone }} / {{ player().totalMissions }}</strong>
+        <span class="stat-box__label">Misiones</span>
+      </div>
+      <div class="stat-box">
+        <span class="stat-box__icon">⭐</span>
+        <strong class="stat-box__value">{{ player().stars }}</strong>
+        <span class="stat-box__label">Estrellas</span>
+      </div>
+    </div>
+
+    <!-- Insignias / Logros -->
+    <div class="achievements-section">
+      <h3 class="pq-section-header gold">🏆 Tus Logros e Insignias</h3>
+      <div class="achievements-grid">
+        @for (badge of achievements; track badge.id) {
+          <div class="pq-achievement-card">
+            <div
+              class="pq-achievement-card__icon"
+              [class.unlocked-gold]="badge.status === 'unlocked'"
+              [class.in-progress]="badge.status === 'in-progress'"
+              [class.locked]="badge.status === 'locked'"
+            >
+              <span class="badge-emoji">{{ badge.status === 'locked' ? '🔒' : badge.icon }}</span>
+            </div>
+            <span class="pq-achievement-card__title">{{ badge.title }}</span>
+            <span class="pq-achievement-card__subtitle">{{ badge.subtitle }}</span>
+          </div>
+        }
+      </div>
+    </div>
+
+    <!-- Pie del modal -->
+    <footer class="modal-footer">
+      <button type="button" class="pq-btn pq-btn--primary" (click)="closeModal()">
+        Continuar Aventura
+      </button>
+    </footer>
+
+  </section>
+</div>

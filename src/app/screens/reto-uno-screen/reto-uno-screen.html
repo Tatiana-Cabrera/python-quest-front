@@ -1,0 +1,271 @@
+<div class="arena-container">
+
+  <!-- 1. BARRA SUPERIOR (HUD) -->
+  <header class="pq-topbar">
+    <div class="header-left">
+      <a routerLink="/menu" class="pq-btn pq-btn--secondary btn-sm">← Mapa</a>
+      <div class="pq-title-brand">
+        <span aria-hidden="true">⚔️</span>
+        <span>PYTHON QUEST</span>
+      </div>
+    </div>
+
+    <div class="pq-topbar__stats">
+      <span class="player-tag">🧙‍♂️ PLAYER: <strong>Aventurero</strong></span>
+      <span class="pq-badge pq-badge--level">LVL 01</span>
+
+      <div class="xp-inline">
+        <span class="xp-label">XP {{ currentXp }} / 500</span>
+        <div class="pq-progress">
+          <div class="pq-progress__fill" [style.width.%]="(currentXp / 500) * 100"></div>
+        </div>
+      </div>
+
+      <a routerLink="/login" class="pq-btn pq-btn--danger">Salir</a>
+    </div>
+  </header>
+
+  <!-- 2. LAYOUT PRINCIPAL DE LA ARENA (2 COLUMNAS) -->
+  <main class="pq-arena-grid pq-arena-grid--two-cols">
+
+    <!-- COLUMNA IZQUIERDA: MISIÓN, RECOMPENSA, PISTAS Y COMPAÑERO -->
+    <aside class="pq-panel pq-panel--neon-cyan mission-panel">
+      <div>
+        <div class="mission-title-row">
+          <h1 class="pq-section-header emerald">🗺️ MISIÓN 1</h1>
+          <span class="pq-badge pq-badge--mission">Nivel 1</span>
+        </div>
+        <h2 class="mission-name">El Hechizo de Energía (Área 2D)</h2>
+
+        <!-- Pergamino de instrucciones (Puente Bilingüe) -->
+        <div class="pq-mission-scroll">
+          <p><strong>¡El puente mágico está roto!</strong></p>
+          <p class="mt-sm">
+            Para cruzar hacia el cofre necesitas activar una plataforma cuadrada de
+            <span class="highlight">lado = 10</span>.
+          </p>
+          <ol class="steps-list">
+            <li>Usa la variable <span class="code-inline">lado = 10</span>.</li>
+            <li>Calcula el área del cuadrado en la variable <span class="code-inline">area</span> (<span class="code-inline">lado * lado</span>).</li>
+            <li>Muestra el resultado usando <span class="code-inline">print(area)</span>.</li>
+          </ol>
+        </div>
+
+        <!-- Recompensa -->
+        <div class="reward-panel">
+          <div>
+            <span class="reward-tag">RECOMPENSA:</span>
+            <div class="pq-xp-text">+150 XP</div>
+          </div>
+          <div class="badge-preview">
+            <span class="badge-icon" aria-hidden="true">🧪</span>
+            <span>Insignia: <strong>Maestro de Variables</strong></span>
+          </div>
+        </div>
+
+        <!-- Pistas progresivas (Sin penalización) -->
+        <div class="hints-section">
+          <div class="hints-header">
+            <span class="pq-section-header gold">💡 ¿Necesitas ayuda?</span>
+            <a routerLink="/matematicas" class="mini-link">Ver fórmulas ↗</a>
+          </div>
+
+          <div class="hints-buttons">
+            <button type="button" class="hint-btn" [class.active]="activeHint === 1" (click)="toggleHint(1)">
+              Pista 1: Fórmula
+            </button>
+            <button type="button" class="hint-btn" [class.active]="activeHint === 2" (click)="toggleHint(2)">
+              Pista 2: Sintaxis
+            </button>
+            <button type="button" class="hint-btn" [class.active]="activeHint === 3" (click)="toggleHint(3)">
+              Pista 3: Ejemplo
+            </button>
+          </div>
+
+          @if (activeHint > 0) {
+            <div class="hint-box" role="status">
+              @if (activeHint === 1) {
+                <p>El área de un cuadrado se calcula multiplicando su lado por sí mismo: <strong>lado × lado</strong> (10 × 10 = 100).</p>
+              } @else if (activeHint === 2) {
+                <p>En Python, la multiplicación se escribe con asterisco (<code>*</code>) y para mostrar el valor usas <code>print(area)</code>.</p>
+              } @else if (activeHint === 3) {
+                <pre class="hint-code">lado = 10&#10;area = lado * lado&#10;print(area)</pre>
+              }
+            </div>
+          }
+        </div>
+      </div>
+
+      <!-- Compañero de aventura -->
+      <div class="companion-mini">
+        <span class="companion-mini__icon" aria-hidden="true">🤖</span>
+        <p>{{ companionTip }}</p>
+      </div>
+    </aside>
+
+    <!-- COLUMNA DERECHA: VIDEOJUEGO 2D + EDITOR DE CÓDIGO + CONSOLA -->
+    <section class="arena-right">
+
+      <!-- FILA SUPERIOR: CANVAS 2D Y TERMINAL DE CÓDIGO -->
+      <div class="top-workspace">
+
+        <!-- VIEWPORT DEL VIDEOJUEGO 2D -->
+        <!-- VIEWPORT DEL VIDEOJUEGO 2D -->
+        <div class="pq-panel pq-panel--neon-cyan game-panel" [class.is-expanded]="isGameExpanded">
+          <div class="game-hud">
+            <span class="game-hud__label">
+              ⚡ ENERGÍA DEL PUENTE: <strong>{{ energyValue }} / 100</strong>
+            </span>
+
+            <div class="game-hud__actions">
+              <span class="pq-badge" [class.pq-badge--mission]="gameUnlocked" [class.pq-badge--info]="!gameUnlocked">
+                {{ gameWon ? '🏆 ¡COFRE ABIERTO!' : (gameUnlocked ? '🎮 MODO JUGABLE ACTIVO' : '🔧 MECÁNICA ROTA') }}
+              </span>
+
+              <button
+                type="button"
+                class="expand-btn"
+                (click)="toggleFullscreen()"
+                [title]="isGameExpanded ? 'Salir de pantalla completa (Esc)' : 'Expandir juego'"
+              >
+                {{ isGameExpanded ? '✕ Minimizar' : '⛶ Expandir' }}
+              </button>
+            </div>
+          </div>
+
+          <!-- Barra de energía del puente -->
+          <div class="pq-progress energy-bar">
+            <div
+              class="pq-progress__fill"
+              [class.bar-error]="energyValue > 0 && energyValue < 100"
+              [style.width.%]="energyBarPercent"
+            ></div>
+          </div>
+
+          <!-- Lienzo 2D interactivo -->
+          <div class="canvas-wrapper">
+            <canvas #gameCanvas width="560" height="230" aria-label="Videojuego 2D de Python Quest"></canvas>
+
+            @if (gameWon) {
+              <div class="victory-overlay">
+                <h3>🏆 ¡MISIÓN COMPLETADA!</h3>
+                <p>Reparaste el puente con Python (+150 XP) y recogiste {{ gemsCollected }}/{{ totalGems }} gemas.</p>
+                <div class="victory-actions">
+                  <button type="button" class="pq-btn pq-btn--secondary" (click)="resetPlayerPosition()">
+                    ↻ Volver a jugar
+                  </button>
+                  <a routerLink="/menu" class="pq-btn pq-btn--primary">
+                    Siguiente reto →
+                  </a>
+                </div>
+              </div>
+            }
+          </div>
+
+          <!-- Controles del juego (visibles cuando se repara el código) -->
+          <div class="game-controls-bar">
+            @if (gameUnlocked) {
+              <span class="controls-hint">Usa <strong>← →</strong> (o A/D) para caminar y <strong>Espacio</strong> para saltar</span>
+              <div class="touch-controls">
+                <button
+                  type="button"
+                  class="ctrl-btn"
+                  (mousedown)="setKey('left', true)" (mouseup)="setKey('left', false)" (mouseleave)="setKey('left', false)"
+                  (touchstart)="setKey('left', true)" (touchend)="setKey('left', false)"
+                  aria-label="Mover izquierda"
+                >◀</button>
+                <button
+                  type="button"
+                  class="ctrl-btn"
+                  (mousedown)="triggerJump()" (touchstart)="triggerJump()"
+                  aria-label="Saltar"
+                >▲ Saltar</button>
+                <button
+                  type="button"
+                  class="ctrl-btn"
+                  (mousedown)="setKey('right', true)" (mouseup)="setKey('right', false)" (mouseleave)="setKey('right', false)"
+                  (touchstart)="setKey('right', true)" (touchend)="setKey('right', false)"
+                  aria-label="Mover derecha"
+                >▶</button>
+              </div>
+            } @else {
+              <span class="controls-hint locked-hint">
+                🔒 Repara el código Python para activar el puente y controlar al mago.
+              </span>
+            }
+          </div>
+        </div>
+
+        <!-- TERMINAL DE HECHIZOS (EDITOR PYTHON + TECLADO ASISTIDO) -->
+        <div class="pq-panel pq-panel--neon-emerald editor-panel">
+          <div class="editor-header">
+            <h2 class="pq-section-header">🔮 TERMINAL DE HECHIZOS (PYTHON)</h2>
+            <button type="button" class="reset-code-btn" (click)="resetCode()">↺ Reiniciar</button>
+          </div>
+
+          <!-- Teclado asistido HCI (inserta fragmentos con un clic) -->
+          <div class="snippet-bar" aria-label="Teclado asistido de Python">
+            <span class="snippet-label">Insertar:</span>
+            @for (chip of codeSnippets; track chip.label) {
+              <button type="button" class="snippet-chip" (click)="insertSnippet(chip.value)">
+                {{ chip.label }}
+              </button>
+            }
+          </div>
+
+          <!-- Editor con números de línea -->
+          <div class="pq-code-editor code-area-wrapper">
+            <div class="pq-code-editor__lines" aria-hidden="true">
+              @for (line of lineNumbers; track line) {
+                <div>{{ line }}</div>
+              }
+            </div>
+            <textarea
+              #codeInput
+              class="code-textarea"
+              [(ngModel)]="userCode"
+              spellcheck="false"
+              autocomplete="off"
+              autocapitalize="off"
+              aria-label="Editor de código Python"
+            ></textarea>
+          </div>
+        </div>
+      </div>
+
+      <!-- BOTÓN PRINCIPAL DE EJECUCIÓN -->
+      <button type="button" class="pq-btn pq-btn--primary pq-btn--block run-btn" (click)="runCode()">
+        ⚡ ¡LANZAR HECHIZO! (EJECUTAR CÓDIGO)
+      </button>
+
+      <!-- CONSOLA DE SALIDA + SEMÁFORO MULTIMODAL -->
+      <section class="pq-panel console-panel" aria-live="polite">
+        <div class="console-main">
+          <h3 class="pq-section-header">_&gt; SALIDA DE CONSOLA / RESULTADO</h3>
+          <div class="pq-console">
+            <div class="pq-console__prompt">&gt; {{ consoleOutput }}</div>
+            @if (feedbackMessage) {
+              <div
+                class="console-feedback"
+                [class.is-success]="compileStatus === 'success'"
+                [class.is-error]="compileStatus === 'error'"
+              >
+                {{ feedbackMessage }}
+              </div>
+            }
+          </div>
+        </div>
+
+        <div class="status-box">
+          <span class="status-box__label">ESTADO DEL CÓDIGO</span>
+          <div class="pq-status-trio">
+            <div class="pq-status-trio__item ok" [class.active]="compileStatus === 'success'" title="Correcto">✓</div>
+            <div class="pq-status-trio__item skull" [class.active]="compileStatus === 'idle'" title="Esperando">💀</div>
+            <div class="pq-status-trio__item err" [class.active]="compileStatus === 'error'" title="Error">✕</div>
+          </div>
+        </div>
+      </section>
+
+    </section>
+  </main>
+</div>

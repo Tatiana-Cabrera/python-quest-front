@@ -1,0 +1,91 @@
+.auth-header {
+  margin-bottom: 1rem;
+
+  .brand-icon {
+    font-size: 1.4rem;
+    filter: drop-shadow(0 0 8px var(--pq-cyan-glow));
+  }
+
+  .auth-subtitle {
+    font-size: 0.78rem;
+    letter-spacing: 0.08em;
+    color: var(--pq-text-muted);
+    margin-top: 0.3rem;
+    font-weight: 600;
+  }
+}
+
+.welcome-block {
+  margin-bottom: 1.5rem;
+
+  .welcome-title {
+    font-family: var(--pq-font-display);
+    font-size: 1.25rem;
+    color: var(--pq-emerald);
+    letter-spacing: 0.05em;
+    text-shadow: 0 0 10px var(--pq-emerald-glow);
+  }
+
+  .welcome-desc {
+    font-size: 0.88rem;
+    color: var(--pq-text-muted);
+    margin-top: 0.25rem;
+  }
+}
+
+.avatar-selector {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.75rem;
+
+  .avatar-option {
+    background-color: var(--pq-bg-terminal);
+    border: 1px solid var(--pq-border-subtle);
+    border-radius: var(--pq-radius-md);
+    padding: 0.75rem 0.5rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.35rem;
+    cursor: pointer;
+    color: var(--pq-text-muted);
+    transition: var(--pq-transition);
+
+    .avatar-emoji {
+      font-size: 1.85rem;
+    }
+
+    .avatar-name {
+      font-family: var(--pq-font-display);
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    &:hover {
+      border-color: var(--pq-cyan);
+      color: var(--pq-text-main);
+    }
+
+    &.selected {
+      background-color: rgba(0, 230, 118, 0.12);
+      border-color: var(--pq-emerald);
+      color: var(--pq-emerald);
+      box-shadow: 0 0 12px var(--pq-emerald-glow);
+    }
+  }
+}
+
+.auth-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  margin-top: 1.5rem;
+}
+
+.error-msg {
+  display: block;
+  color: #fca5a5;
+  font-size: 0.78rem;
+  margin-top: 0.35rem;
+}

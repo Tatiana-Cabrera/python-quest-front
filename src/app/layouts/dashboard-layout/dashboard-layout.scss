@@ -1,0 +1,41 @@
+.dashboard-layout {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+.dashboard-body {
+  display: flex;
+  flex: 1;
+  min-height: 0; /* Allow the content to shrink */
+  width: 100vw; /* Ensure the content takes full width */
+}
+
+.dashboard-content {
+  flex: 1;
+  padding: 2rem; /* Add some padding for better spacing */
+  overflow-y: auto; /* Allow vertical scrolling if content overflows */
+  min-width: 0; /* Prevent content from overflowing horizontally */
+  min-height: calc(100vh - 56px); /* Adjust based on the height of the navbar */
+  display: flex;
+  flex-direction: column;
+  align-items: stretch; /* Ensure content stretches to fill the available space */
+  justify-content: flex-start; /* Align content to the top */
+  box-shadow: 0 2px 16px rgba(0, 0, 0, 0.1); /* Optional: Add a subtle shadow for depth */
+}
+@media (max-width: 992px) {
+    .dashboard-body {
+        flex-direction: column;
+        width: 100vw; /* Ensure the content takes full width on smaller screens */
+    }
+
+    .dashboard-content {
+        padding: 1rem; /* Adjust padding for smaller screens */
+        min-height:calc(100vh - 56px);
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start; /* Align content to the top on smaller screens */
+        justify-content: flex-start; /* Align content to the top */
+        box-shadow: none; /* Remove shadow on smaller screens for a cleaner look */
+    }
+}

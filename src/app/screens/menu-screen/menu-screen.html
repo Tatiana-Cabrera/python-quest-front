@@ -1,0 +1,228 @@
+<div class="menu-container">
+
+  <!-- 1. BARRA SUPERIOR (HUD DEL JUGADOR) -->
+  <header class="pq-topbar">
+    <div class="pq-title-brand">
+      <span class="brand-icon" aria-hidden="true">⚔️</span>
+      <span>PYTHON QUEST</span>
+    </div>
+
+    <div class="pq-topbar__stats">
+      <span class="pq-badge pq-badge--level">NIVEL {{ player.level | number:'2.0-0' }}</span>
+
+      <div class="xp-widget">
+        <div class="xp-widget__labels">
+          <span class="xp-text">XP {{ player.xp }} / {{ player.maxXp }}</span>
+          <span class="xp-percent">{{ xpPercentage }}%</span>
+        </div>
+        <div class="pq-progress" role="progressbar" [attr.aria-valuenow]="xpPercentage" aria-valuemin="0" aria-valuemax="100">
+          <div class="pq-progress__fill" [style.width.%]="xpPercentage"></div>
+        </div>
+      </div>
+
+      <div class="stat-pill">
+        <span aria-hidden="true">🔥</span>
+        <span>Racha: <strong>{{ player.streak }} día</strong></span>
+      </div>
+
+      <div class="stat-pill">
+        <span aria-hidden="true">🛡️</span>
+        <span>Misiones: <strong>{{ completedCount }}/{{ missions.length }}</strong></span>
+      </div>
+
+      <button type="button" class="pq-btn pq-btn--danger" (click)="logout()">
+        Salir
+      </button>
+    </div>
+  </header>
+
+  <!-- 2. NAVEGACIÓN PRINCIPAL (ACCESO A LAS SECCIONES CLAVE) -->
+  <nav class="menu-nav" aria-label="Navegación principal">
+    <a routerLink="/menu" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" class="nav-tab">
+      <span aria-hidden="true">🗺️</span>
+      <span>Mapa de Misiones</span>
+    </a>
+
+    <a routerLink="/matematicas" routerLinkActive="active" class="nav-tab nav-tab--math">
+      <span aria-hidden="true">📐</span>
+      <span>Matemáticas Aplicadas</span>
+      <span class="nav-tag">Áreas y Volúmenes</span>
+    </a>
+
+    <a routerLink="/programacion" routerLinkActive="active" class="nav-tab nav-tab--python">
+      <span aria-hidden="true">🐍</span>
+      <span>Conceptos de Python</span>
+      <span class="nav-tag">Guía Bilingüe</span>
+    </a>
+
+    <button type="button" class="nav-tab" (click)="showProfileModal = true">
+      <span aria-hidden="true">👤</span>
+      <span>Tu Perfil</span>
+    </button>
+  </nav>
+
+  <!-- 3. ÁREA CENTRAL: MAPA VISUAL + PANEL DE PROGRESO Y APOYO -->
+  <main class="menu-workspace">
+
+    <!-- MAPA VISUAL DE NIVELES -->
+    <section class="pq-panel pq-panel--neon-cyan map-board" aria-label="Mapa de progreso de misiones">
+      <div class="map-board__header">
+        <div>
+          <h1 class="pq-section-header">RUTA DE DEPURACIÓN GEOMÉTRICA</h1>
+          <p class="map-board__subtitle">
+            Repara mecánicas de videojuegos aplicando fórmulas de 2D y 3D en Python.
+          </p>
+        </div>
+        <span class="pq-badge pq-badge--info">Mundo 1: Geometría Arcana</span>
+      </div>
+
+      <!-- Ruta interactiva de nodos / islas -->
+      <div class="mission-path">
+        @for (mission of missions; track mission.id; let isLast = $last) {
+          <div class="mission-node-wrapper">
+            <button
+              type="button"
+              class="mission-node"
+              [class.is-completed]="mission.status === 'completed'"
+              [class.is-unlocked]="mission.status === 'unlocked'"
+              [class.is-locked]="mission.status === 'locked'"
+              [class.is-selected]="selectedMission.id === mission.id"
+              (click)="selectMission(mission)"
+              [attr.aria-label]="'Nivel ' + mission.id + ': ' + mission.title + ' - ' + getStatusLabel(mission.status)"
+            >
+              <!-- Etiqueta superior de nivel -->
+              <span class="node-level-pill">Nivel {{ mission.id }}</span>
+
+              <!-- Tarjeta del título y estrellas -->
+              <div class="node-card">
+                <h2 class="node-title">{{ mission.title }}</h2>
+                <span class="node-topic">{{ mission.mathTopic }}</span>
+
+                <div class="node-stars" aria-hidden="true">
+                  @for (star of [1, 2, 3]; track star) {
+                    <span class="star" [class.filled]="star <= mission.stars">★</span>
+                  }
+                </div>
+              </div>
+
+              <!-- Isla / Ícono visual del nodo -->
+              <div class="node-island">
+                <span class="node-icon" aria-hidden="true">
+                  @if (mission.status === 'locked') {
+                    🔒
+                  } @else {
+                    {{ mission.icon }}
+                  }
+                </span>
+              </div>
+
+              <!-- Etiqueta multimodal de estado (accesibilidad) -->
+              <span class="node-status-badge" [class]="mission.status">
+                @if (mission.status === 'completed') {
+                  ✓ Completada
+                } @else if (mission.status === 'unlocked') {
+                  ▶ Disponible
+                } @else {
+                  🔒 Bloqueada
+                }
+              </span>
+            </button>
+
+            <!-- Conector luminoso entre islas -->
+            @if (!isLast) {
+              <div
+                class="path-connector"
+                [class.active]="mission.status === 'completed'"
+                aria-hidden="true"
+              ></div>
+            }
+          </div>
+        }
+      </div>
+    </section>
+
+    <!-- BARRA LATERAL DERECHA: PROGRESO + ACCESO RÁPIDO A CONCEPTOS -->
+    <aside class="menu-sidebar">
+
+      <!-- Widget de Progreso Circular -->
+      <section class="pq-panel pq-panel--neon-emerald progress-card">
+        <h2 class="pq-section-header gold">⭐ Tu Progreso</h2>
+
+        <div class="pq-circular-progress" [style.--progress]="progressPercentage">
+          <span class="pq-circular-progress__value">{{ progressPercentage }}%</span>
+        </div>
+
+        <p class="progress-summary">
+          <strong>{{ completedCount }} / {{ missions.length }}</strong> Misiones completadas
+        </p>
+
+        <div class="reward-box">
+          <span class="reward-label">🎁 Recompensa actual</span>
+          <span class="pq-xp-text">+{{ selectedMission.xpReward }} XP</span>
+        </div>
+      </section>
+
+      <!-- Acceso rápido al Repositorio de Estudio (sin penalización) -->
+      <section class="pq-panel study-card">
+        <h2 class="pq-section-header">📚 Biblioteca de Apoyo</h2>
+        <p class="study-card__desc">Consulta fórmulas o sintaxis cuando lo necesites.</p>
+
+        <div class="study-links">
+          <a routerLink="/matematicas" class="study-tile study-tile--math">
+            <span class="study-tile__icon">📐</span>
+            <div>
+              <strong>Fórmulas 2D y 3D</strong>
+              <small>Áreas, perímetros y volúmenes</small>
+            </div>
+          </a>
+
+          <a routerLink="/python-basico" class="study-tile study-tile--python">
+            <span class="study-tile__icon">🐍</span>
+            <div>
+              <strong>Sintaxis Python</strong>
+              <small>Variables, print() y operadores</small>
+            </div>
+          </a>
+        </div>
+      </section>
+
+    </aside>
+  </main>
+
+  <!-- 4. BARRA INFERIOR: COMPAÑERO DE AVENTURA + BOTÓN DE ACCIÓN -->
+  <footer class="pq-panel pq-panel--neon-cyan companion-bar">
+    <div class="companion-info">
+      <div class="companion-avatar" aria-hidden="true">🤖</div>
+      <div class="companion-text">
+        <h3 class="companion-title">Tu compañero de aventura</h3>
+        <p class="companion-message">
+          {{ companionMessage }}
+        </p>
+      </div>
+    </div>
+
+    <div class="companion-cta">
+      <span class="cta-prompt">
+        @if (selectedMission.status === 'locked') {
+          Completa el nivel anterior para desbloquear
+        } @else {
+          ¿Listo para: <strong>{{ selectedMission.title }}</strong>?
+        }
+      </span>
+      <button
+        type="button"
+        class="pq-btn pq-btn--primary"
+        [disabled]="selectedMission.status === 'locked'"
+        (click)="startMission(selectedMission)"
+      >
+        <span>▶</span>
+        {{ selectedMission.status === 'completed' ? 'REPETIR MISIÓN' : 'CONTINUAR AVENTURA' }}
+      </button>
+    </div>
+  </footer>
+
+</div>
+
+@if (showProfileModal) {
+  <app-perfil-modal (closed)="showProfileModal = false" />
+}

@@ -1,0 +1,139 @@
+<div class="study-container">
+  <!-- Encabezado -->
+  <header class="pq-topbar">
+    <div class="header-left">
+      <a routerLink="/menu" class="pq-btn pq-btn--secondary btn-back">← Mapa</a>
+      <div class="pq-title-brand">
+        <span aria-hidden="true">📐</span>
+        <span>MATEMÁTICAS APLICADAS</span>
+      </div>
+    </div>
+    <span class="pq-badge pq-badge--info">Geometría 2D y 3D</span>
+  </header>
+
+  <!-- Filtros de categoría -->
+  <div class="filter-bar" role="tablist" aria-label="Filtrar figuras geométricas">
+    <button
+      type="button"
+      class="filter-pill"
+      [class.active]="activeFilter === 'all'"
+      (click)="setFilter('all')"
+    >
+      Todas
+    </button>
+    <button
+      type="button"
+      class="filter-pill"
+      [class.active]="activeFilter === '2D'"
+      (click)="setFilter('2D')"
+    >
+      🟦 Figuras 2D (Áreas)
+    </button>
+    <button
+      type="button"
+      class="filter-pill"
+      [class.active]="activeFilter === '3D'"
+      (click)="setFilter('3D')"
+    >
+      🧊 Cuerpos 3D (Volúmenes)
+    </button>
+  </div>
+
+  <!-- Área principal: Lista de figuras + Laboratorio interactivo -->
+  <main class="math-grid">
+    <!-- Tarjetas de selección -->
+    <section class="figures-list" aria-label="Catálogo de fórmulas">
+      @for (fig of filteredFigures; track fig.id) {
+        <button
+          type="button"
+          class="pq-panel figure-card"
+          [class.pq-panel--neon-cyan]="selectedFigure.id === fig.id"
+          [class.is-selected]="selectedFigure.id === fig.id"
+          (click)="selectFigure(fig)"
+        >
+          <div class="figure-card__top">
+            <span class="figure-icon" aria-hidden="true">{{ fig.icon }}</span>
+            <span class="pq-badge" [class.pq-badge--mission]="fig.dimension === '2D'" [class.pq-badge--level]="fig.dimension === '3D'">
+              {{ fig.dimension }}
+            </span>
+          </div>
+          <h2 class="figure-card__name">{{ fig.name }}</h2>
+          <p class="figure-card__formula">{{ fig.mathFormula }}</p>
+          <span class="figure-card__game">🎮 {{ fig.gameUse }}</span>
+        </button>
+      }
+    </section>
+
+    <!-- Panel de detalle y simulador -->
+    <section class="pq-panel pq-panel--neon-emerald lab-panel" aria-live="polite">
+      <div class="lab-header">
+        <div>
+          <span class="pq-badge pq-badge--info">{{ selectedFigure.dimension === '2D' ? 'Cálculo de Área' : 'Cálculo de Volumen' }}</span>
+          <h1 class="lab-title">{{ selectedFigure.icon }} {{ selectedFigure.name }}</h1>
+        </div>
+        <div class="formula-box">
+          <span class="formula-box__label">Fórmula Matemática</span>
+          <strong class="formula-box__value">{{ selectedFigure.mathFormula }}</strong>
+        </div>
+      </div>
+
+      <p class="lab-explanation">{{ selectedFigure.explanation }}</p>
+
+      <div class="pq-mission-scroll game-context">
+        <span class="highlight">Aplicación en el videojuego:</span> {{ selectedFigure.gameContext }}
+      </div>
+
+      <!-- Controles interactivos -->
+      <div class="simulator-box">
+        <h3 class="pq-section-header emerald">⚡ Prueba la fórmula en vivo</h3>
+        <div class="sliders-grid">
+          <div class="slider-group">
+            <label for="paramA">
+              {{ selectedFigure.paramALabel }}: <strong>{{ paramA }}</strong>
+            </label>
+            <input id="paramA" type="range" min="1" max="20" [(ngModel)]="paramA" />
+          </div>
+
+          @if (selectedFigure.paramBLabel) {
+            <div class="slider-group">
+              <label for="paramB">
+                {{ selectedFigure.paramBLabel }}: <strong>{{ paramB }}</strong>
+              </label>
+              <input id="paramB" type="range" min="1" max="20" [(ngModel)]="paramB" />
+            </div>
+          }
+
+          @if (selectedFigure.paramCLabel) {
+            <div class="slider-group">
+              <label for="paramC">
+                {{ selectedFigure.paramCLabel }}: <strong>{{ paramC }}</strong>
+              </label>
+              <input id="paramC" type="range" min="1" max="20" [(ngModel)]="paramC" />
+            </div>
+          }
+        </div>
+      </div>
+
+      <!-- Equivalente en Python + Resultado -->
+      <div class="code-preview">
+        <h3 class="pq-section-header">🐍 Traducción a Python</h3>
+        <div class="pq-code-editor mini-editor">
+          <div class="pq-code-editor__lines" aria-hidden="true">
+            @for (line of pythonSnippetLines; track $index) {
+              <div>{{ $index + 1 }}</div>
+            }
+          </div>
+          <div class="pq-code-editor__content">{{ pythonSnippet }}</div>
+        </div>
+
+        <div class="pq-console mini-console">
+          <span class="pq-console__prompt">&gt; Resultado calculado:</span>
+          <div class="pq-console__success">
+            <span>✓</span>
+            <strong>{{ calculatedResult | number:'1.0-2' }} {{ selectedFigure.unit }}</strong>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>

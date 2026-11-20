@@ -1,0 +1,87 @@
+<div class="study-container">
+  <!-- Encabezado -->
+  <header class="pq-topbar">
+    <div class="header-left">
+      <a routerLink="/menu" class="pq-btn pq-btn--secondary btn-back">← Mapa</a>
+      <div class="pq-title-brand">
+        <span aria-hidden="true">🐍</span>
+        <span>CONCEPTOS DE PYTHON</span>
+      </div>
+    </div>
+    <span class="pq-badge pq-badge--mission">Puente Bilingüe ES → EN</span>
+  </header>
+
+  <!-- Introducción breve -->
+  <section class="pq-panel pq-panel--neon-cyan intro-banner">
+    <div class="intro-banner__icon" aria-hidden="true">🤖</div>
+    <div>
+      <h1 class="pq-section-header">Guía rápida de hechizos (Sintaxis)</h1>
+      <p class="intro-banner__text">
+        En Python escribimos las órdenes en inglés, pero la lógica se piensa en español.
+        Usa esta guía sin penalización cada vez que necesites recordar cómo escribir un comando.
+      </p>
+    </div>
+  </section>
+
+  <!-- Tarjetas de conceptos fundamentales -->
+  <main class="concepts-grid">
+    @for (item of concepts; track item.id) {
+      <article class="pq-panel concept-card">
+        <div class="concept-card__header">
+          <div>
+            <span class="pq-badge pq-badge--info">{{ item.category }}</span>
+            <h2 class="concept-card__title">{{ item.title }}</h2>
+          </div>
+          <code class="keyword-pill">{{ item.syntaxTag }}</code>
+        </div>
+
+        <p class="concept-card__desc">{{ item.description }}</p>
+
+        <!-- Bloque de código -->
+        <div class="pq-code-editor concept-editor">
+          <div class="pq-code-editor__lines" aria-hidden="true">
+            @for (line of item.code.split('\n'); track $index) {
+              <div>{{ $index + 1 }}</div>
+            }
+          </div>
+          <div class="pq-code-editor__content">{{ item.code }}</div>
+        </div>
+
+        <!-- Salida esperada -->
+        <div class="pq-console concept-console">
+          <span class="pq-console__prompt">&gt; Salida:</span>
+          <div class="pq-console__success">✓ {{ item.output }}</div>
+        </div>
+
+        <p class="concept-card__tip">
+          <strong>💡 Tip:</strong> {{ item.tip }}
+        </p>
+      </article>
+    }
+  </main>
+
+  <!-- Diccionario Puente Bilingüe -->
+  <section class="pq-panel pq-panel--neon-emerald glossary-panel">
+    <h2 class="pq-section-header emerald">🌐 Diccionario Puente Bilingüe</h2>
+    <div class="glossary-table-wrapper">
+      <table class="glossary-table">
+        <thead>
+          <tr>
+            <th>Comando en Python (Inglés)</th>
+            <th>Traducción (Español)</th>
+            <th>¿Para qué sirve en tus misiones?</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (word of bilingualGlossary; track word.keyword) {
+            <tr>
+              <td><code class="code-token">{{ word.keyword }}</code></td>
+              <td><strong>{{ word.spanish }}</strong></td>
+              <td>{{ word.usage }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>

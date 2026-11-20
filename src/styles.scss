@@ -1,0 +1,646 @@
+// Include theming for Angular Material with `mat.theme()`.
+// This Sass mixin will define CSS variables that are used for styling Angular Material
+// components according to the Material 3 design spec.
+// Learn more about theming and how to use it for your application's
+// custom components at https://material.angular.dev/guide/theming
+@use '@angular/material' as mat;
+
+html {
+  height: 100%;
+  @include mat.theme(
+    (
+      color: (
+        primary: mat.$azure-palette,
+        tertiary: mat.$blue-palette,
+      ),
+      typography: Roboto,
+      density: 0,
+    )
+  );
+}
+
+body {
+  // Default the application to a light color theme. This can be changed to
+  // `dark` to enable the dark color theme, or to `light dark` to defer to the
+  // user's system settings.
+  color-scheme: light;
+
+  // Set a default background, font and text colors for the application using
+  // Angular Material's system-level CSS variables. Learn more about these
+  // variables at https://material.angular.dev/guide/system-variables
+  background-color: var(--mat-sys-surface);
+  color: var(--mat-sys-on-surface);
+  font: var(--mat-sys-body-medium);
+
+  // Reset the user agent margin.
+  margin: 0;
+  height: 100%;
+}
+/* ==========================================================================
+   PYTHON QUEST - SISTEMA DE DISEÑO UNIVERSAL (styles.scss)
+   ========================================================================== */
+
+// 1. IMPORTACIÓN DE FUENTES (Google Fonts)
+@import url('https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Fira+Code:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
+
+// 2. VARIABLES GLOBALES (Design Tokens)
+:root {
+  /* Fondos */
+  --pq-bg-abyss: #06090e;
+  --pq-bg-panel: #0f1622;
+  --pq-bg-panel-alt: #162030;
+  --pq-bg-terminal: #05080c;
+  --pq-bg-glass: rgba(15, 22, 34, 0.85);
+
+  /* Colores de Acento y Gamificación */
+  --pq-emerald: #00e676;
+  --pq-emerald-dark: #059669;
+  --pq-emerald-glow: rgba(0, 230, 118, 0.35);
+
+  --pq-cyan: #00d2ff;
+  --pq-cyan-dark: #0284c7;
+  --pq-cyan-glow: rgba(0, 210, 255, 0.3);
+
+  --pq-purple: #8b5cf6;
+  --pq-purple-bg: rgba(139, 92, 246, 0.2);
+  --pq-purple-glow: rgba(139, 92, 246, 0.4);
+
+  --pq-gold: #fbbf24;
+  --pq-gold-bg: rgba(251, 191, 36, 0.15);
+
+  --pq-danger: #ef4444;
+  --pq-danger-bg: rgba(239, 68, 68, 0.18);
+
+  /* Texto */
+  --pq-text-main: #f8fafc;
+  --pq-text-muted: #94a3b8;
+  --pq-text-dark: #04120b;
+
+  /* Sintaxis de Código */
+  --pq-syntax-var: #c084fc;
+  --pq-syntax-func: #34d399;
+  --pq-syntax-str: #fde047;
+  --pq-syntax-num: #38bdf8;
+  --pq-syntax-comment: #64748b;
+
+  /* Bordes y Radios */
+  --pq-border-subtle: rgba(148, 163, 184, 0.15);
+  --pq-border-cyan: rgba(0, 210, 255, 0.45);
+  --pq-border-emerald: rgba(0, 230, 118, 0.45);
+  --pq-radius-sm: 6px;
+  --pq-radius-md: 10px;
+  --pq-radius-lg: 16px;
+  --pq-radius-pill: 9999px;
+
+  /* Tipografía */
+  --pq-font-display: 'Chakra Petch', sans-serif;
+  --pq-font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  --pq-font-mono: 'Fira Code', monospace;
+
+  /* Transiciones */
+  --pq-transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+// 3. RESET Y BASE
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  height: 100%;
+  background-color: var(--pq-bg-abyss);
+  color: var(--pq-text-main);
+  font-family: var(--pq-font-sans);
+  font-size: 16px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+/* Scrollbar personalizada estilo Terminal */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: var(--pq-bg-abyss);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--pq-bg-panel-alt);
+  border-radius: var(--pq-radius-pill);
+  border: 1px solid var(--pq-border-cyan);
+  &:hover {
+    background: var(--pq-cyan-dark);
+  }
+}
+
+// 4. TIPOGRAFÍA Y ENCABEZADOS
+.pq-title-brand {
+  font-family: var(--pq-font-display);
+  font-size: 1.5rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--pq-cyan);
+  text-shadow: 0 0 12px var(--pq-cyan-glow);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.pq-section-header {
+  font-family: var(--pq-font-display);
+  font-size: 0.95rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--pq-cyan);
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+
+  &.emerald {
+    color: var(--pq-emerald);
+  }
+  &.gold {
+    color: var(--pq-gold);
+  }
+}
+
+.pq-xp-text {
+  font-family: var(--pq-font-display);
+  font-weight: 700;
+  color: var(--pq-emerald);
+  font-size: 1.15rem;
+  text-shadow: 0 0 8px var(--pq-emerald-glow);
+}
+
+// 5. PANELES, TARJETAS Y CONTENEDORES HUD
+.pq-panel {
+  background-color: var(--pq-bg-panel);
+  border: 1px solid var(--pq-border-subtle);
+  border-radius: var(--pq-radius-md);
+  padding: 1.25rem;
+  position: relative;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+  transition: var(--pq-transition);
+
+  /* Variante con borde Neón Cian (Ej. Misión Actual / Login) */
+  &--neon-cyan {
+    border-color: var(--pq-border-cyan);
+    box-shadow:
+      0 0 15px rgba(0, 210, 255, 0.12),
+      inset 0 0 15px rgba(0, 210, 255, 0.04);
+  }
+
+  /* Variante con borde Neón Esmeralda (Ej. Arena de Código) */
+  &--neon-emerald {
+    border-color: var(--pq-border-emerald);
+    box-shadow:
+      0 0 15px rgba(0, 230, 118, 0.12),
+      inset 0 0 15px rgba(0, 230, 118, 0.04);
+  }
+
+  /* Variante HUD con esquinas cortadas (Sci-Fi) */
+  &--hud {
+    clip-path: polygon(
+      0 10px,
+      10px 0,
+      calc(100% - 10px) 0,
+      100% 10px,
+      100% calc(100% - 10px),
+      calc(100% - 10px) 100%,
+      10px 100%,
+      0 calc(100% - 10px)
+    );
+  }
+}
+
+/* Marco interno estilo pergamino/RPG para la descripción de misión */
+.pq-mission-scroll {
+  background: rgba(5, 8, 12, 0.65);
+  border: 2px solid #2d4a43;
+  border-radius: var(--pq-radius-sm);
+  padding: 1rem;
+  color: var(--pq-text-main);
+  font-size: 0.95rem;
+  box-shadow: inset 0 0 12px rgba(0, 0, 0, 0.8);
+
+  .highlight {
+    color: var(--pq-emerald);
+    font-weight: 600;
+  }
+  .code-inline {
+    font-family: var(--pq-font-mono);
+    color: var(--pq-gold);
+    background: rgba(251, 191, 36, 0.12);
+    padding: 0.1rem 0.35rem;
+    border-radius: 4px;
+  }
+}
+
+// 6. BARRA SUPERIOR (TOPBAR / HUD HEADER)
+.pq-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background-color: var(--pq-bg-panel);
+  border: 1px solid var(--pq-border-emerald);
+  border-radius: var(--pq-radius-md);
+  padding: 0.65rem 1.25rem;
+  margin-bottom: 1rem;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+  flex-wrap: wrap;
+  gap: 1rem;
+
+  &__stats {
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+    flex-wrap: wrap;
+  }
+}
+
+// 7. BOTONES GAMIFICADOS
+.pq-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  font-family: var(--pq-font-display);
+  font-weight: 700;
+  font-size: 0.95rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  padding: 0.75rem 1.5rem;
+  border-radius: var(--pq-radius-sm);
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: var(--pq-transition);
+  text-decoration: none;
+  user-select: none;
+
+  &:active {
+    transform: translateY(1px);
+  }
+
+  /* Botón Primario: Ejecutar Código / Entrar a la Aventura */
+  &--primary {
+    background: linear-gradient(180deg, #10f587 0%, var(--pq-emerald) 100%);
+    color: var(--pq-text-dark);
+    box-shadow: 0 0 18px var(--pq-emerald-glow);
+
+    &:hover {
+      background: #25ff97;
+      box-shadow: 0 0 25px rgba(0, 230, 118, 0.65);
+      transform: translateY(-1px);
+    }
+  }
+
+  /* Botón Secundario: Crear Personaje / Ver Pistas */
+  &--secondary {
+    background-color: rgba(0, 210, 255, 0.08);
+    color: var(--pq-cyan);
+    border-color: var(--pq-border-cyan);
+
+    &:hover {
+      background-color: rgba(0, 210, 255, 0.18);
+      box-shadow: 0 0 15px var(--pq-cyan-glow);
+    }
+  }
+
+  /* Botón Peligro: Salir */
+  &--danger {
+    background-color: var(--pq-danger-bg);
+    color: #fca5a5;
+    border-color: rgba(239, 68, 68, 0.4);
+    padding: 0.45rem 1rem;
+    font-size: 0.85rem;
+
+    &:hover {
+      background-color: var(--pq-danger);
+      color: white;
+    }
+  }
+
+  &--block {
+    width: 100%;
+  }
+}
+
+// 8. FORMULARIOS E INPUTS (PANTALLA DE LOGIN)
+.pq-form-group {
+  margin-bottom: 1.25rem;
+  text-align: left;
+
+  label {
+    display: block;
+    font-family: var(--pq-font-display);
+    font-size: 0.8rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--pq-emerald);
+    margin-bottom: 0.45rem;
+  }
+}
+
+.pq-input-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+
+  .pq-input-icon {
+    position: absolute;
+    left: 1rem;
+    color: var(--pq-purple);
+    pointer-events: none;
+  }
+
+  .pq-input {
+    width: 100%;
+    background-color: var(--pq-bg-terminal);
+    border: 1px solid var(--pq-border-subtle);
+    border-radius: var(--pq-radius-sm);
+    padding: 0.8rem 1rem;
+    color: var(--pq-text-main);
+    font-family: var(--pq-font-sans);
+    font-size: 0.95rem;
+    transition: var(--pq-transition);
+
+    &.has-icon {
+      padding-left: 2.75rem;
+    }
+
+    &::placeholder {
+      color: var(--pq-text-muted);
+      opacity: 0.7;
+    }
+
+    &:focus {
+      outline: none;
+      border-color: var(--pq-cyan);
+      box-shadow: 0 0 12px var(--pq-cyan-glow);
+    }
+  }
+}
+
+// 9. EDITOR DE CÓDIGO Y CONSOLA DE SALIDA
+.pq-code-editor {
+  background-color: var(--pq-bg-terminal);
+  border: 1px solid var(--pq-border-subtle);
+  border-radius: var(--pq-radius-sm);
+  padding: 1rem;
+  font-family: var(--pq-font-mono);
+  font-size: 0.95rem;
+  line-height: 1.6;
+  min-height: 220px;
+  display: flex;
+  gap: 1rem;
+  overflow-x: auto;
+
+  &__lines {
+    color: var(--pq-text-muted);
+    user-select: none;
+    text-align: right;
+    min-width: 1.5rem;
+    opacity: 0.6;
+  }
+
+  &__content {
+    flex: 1;
+    color: var(--pq-text-main);
+    outline: none;
+    white-space: pre;
+
+    .var {
+      color: var(--pq-syntax-var);
+    }
+    .func {
+      color: var(--pq-syntax-func);
+    }
+    .num {
+      color: var(--pq-syntax-num);
+    }
+    .str {
+      color: var(--pq-syntax-str);
+    }
+    .comment {
+      color: var(--pq-syntax-comment);
+      font-style: italic;
+    }
+  }
+}
+
+.pq-console {
+  background-color: var(--pq-bg-terminal);
+  border: 1px solid var(--pq-border-subtle);
+  border-radius: var(--pq-radius-sm);
+  padding: 0.85rem 1rem;
+  font-family: var(--pq-font-mono);
+  font-size: 0.9rem;
+  min-height: 80px;
+
+  &__prompt {
+    color: var(--pq-text-muted);
+  }
+  &__success {
+    color: var(--pq-emerald);
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: 0.35rem;
+  }
+}
+
+// 10. ELEMENTOS DE GAMIFICACIÓN (BADGES, XP BAR, LOGROS, CÍRCULO DE PROGRESO)
+.pq-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.25rem 0.75rem;
+  border-radius: var(--pq-radius-pill);
+  font-family: var(--pq-font-display);
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+
+  &--level {
+    background-color: var(--pq-purple-bg);
+    color: #ddd6fe;
+    border: 1px solid var(--pq-purple);
+    box-shadow: 0 0 10px var(--pq-purple-glow);
+  }
+
+  &--mission {
+    background-color: rgba(0, 230, 118, 0.15);
+    color: var(--pq-emerald);
+    border: 1px solid var(--pq-border-emerald);
+  }
+
+  &--info {
+    background-color: rgba(0, 210, 255, 0.15);
+    color: var(--pq-cyan);
+    border: 1px solid var(--pq-border-cyan);
+  }
+}
+
+/* Barra de Progreso Lineal (XP) */
+.pq-progress {
+  width: 100%;
+  height: 10px;
+  background-color: #1e293b;
+  border-radius: var(--pq-radius-pill);
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+
+  &__fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--pq-emerald-dark), var(--pq-emerald));
+    border-radius: var(--pq-radius-pill);
+    box-shadow: 0 0 10px var(--pq-emerald);
+    transition: width 0.4s ease;
+  }
+}
+
+/* Gráfico Circular de Progreso (Ej. 20% en Mapa de Misiones) */
+.pq-circular-progress {
+  --progress: 20; /* Valor de 0 a 100 */
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  background: conic-gradient(var(--pq-emerald) calc(var(--progress) * 1%), #1e293b 0);
+  display: grid;
+  place-items: center;
+  margin: 0 auto;
+  box-shadow: 0 0 15px rgba(0, 230, 118, 0.2);
+
+  &::before {
+    content: '';
+    width: 76px;
+    height: 76px;
+    background-color: var(--pq-bg-panel);
+    border-radius: 50%;
+  }
+
+  &__value {
+    position: absolute;
+    font-family: var(--pq-font-display);
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--pq-text-main);
+  }
+}
+
+/* Tarjetas de Insignias / Logros (Variables, Bucles, Funciones) */
+.pq-achievement-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 0.4rem;
+
+  &__icon {
+    width: 68px;
+    height: 68px;
+    border-radius: var(--pq-radius-lg);
+    background-color: var(--pq-bg-panel-alt);
+    border: 2px solid var(--pq-border-subtle);
+    display: grid;
+    place-items: center;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+    transition: var(--pq-transition);
+
+    &.unlocked-gold {
+      border-color: var(--pq-gold);
+      box-shadow: 0 0 15px rgba(251, 191, 36, 0.3);
+    }
+    &.in-progress {
+      border-color: var(--pq-cyan);
+      box-shadow: 0 0 15px var(--pq-cyan-glow);
+    }
+    &.locked {
+      opacity: 0.45;
+      filter: grayscale(80%);
+    }
+  }
+
+  &__title {
+    font-weight: 700;
+    font-size: 0.95rem;
+    color: var(--pq-text-main);
+  }
+
+  &__subtitle {
+    font-size: 0.8rem;
+    color: var(--pq-text-muted);
+  }
+}
+
+/* Semáforo de validación de código (Check / Calavera / X) */
+.pq-status-trio {
+  display: inline-flex;
+  border: 1px solid var(--pq-border-subtle);
+  border-radius: var(--pq-radius-sm);
+  overflow: hidden;
+  background: var(--pq-bg-terminal);
+
+  &__item {
+    padding: 0.5rem 0.85rem;
+    display: grid;
+    place-items: center;
+    border-right: 1px solid var(--pq-border-subtle);
+    font-size: 1.2rem;
+
+    &:last-child {
+      border-right: none;
+    }
+    &.ok {
+      color: var(--pq-emerald);
+    }
+    &.skull {
+      color: var(--pq-text-main);
+    }
+    &.err {
+      color: var(--pq-danger);
+    }
+  }
+}
+
+// 11. LAYOUTS PRINCIPALES (ARENA DE CÓDIGO Y LOGIN)
+.pq-auth-wrapper {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 1.5rem;
+
+  .pq-auth-card {
+    width: 100%;
+    max-width: 480px;
+    text-align: center;
+  }
+}
+
+/* Layout de 3 columnas para el Code Arena (Misión | Juego/Código | Logros) */
+.pq-arena-grid {
+  display: grid;
+  grid-template-columns: 300px 1fr 220px;
+  gap: 1rem;
+  align-items: stretch;
+
+  /* Variante de 2 columnas (sin barra derecha de logros, como en el último boceto) */
+  &--two-cols {
+    grid-template-columns: 320px 1fr;
+  }
+
+  @media (max-width: 1024px) {
+    grid-template-columns: 1fr;
+  }
+}

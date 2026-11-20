@@ -1,0 +1,93 @@
+<main class="pq-auth-wrapper">
+  <section class="pq-panel pq-panel--neon-cyan pq-auth-card">
+    
+    <!-- Encabezado de marca -->
+    <header class="auth-header">
+      <div class="pq-title-brand">
+        <span class="brand-icon">⚔️</span>
+        <span>PYTHON QUEST</span>
+      </div>
+      <p class="auth-subtitle">¡TU AVENTURA DE PROGRAMACIÓN COMIENZA AQUÍ!</p>
+    </header>
+
+    <!-- Contenedor de Avatar / Mascota -->
+    <div class="avatar-showcase">
+      <div class="avatar-frame">
+        <!-- Reemplaza el src por tu asset local, ej: assets/images/hero-avatar.png -->
+        <span class="avatar-placeholder" aria-hidden="true">🤖</span>
+      </div>
+    </div>
+
+    <!-- Mensaje de bienvenida -->
+    <div class="welcome-block">
+      <h1 class="welcome-title">¡BIENVENIDO, AVENTURERO!</h1>
+      <p class="welcome-desc">Ingresa tus datos para continuar tu misión.</p>
+    </div>
+
+    <!-- Formulario de acceso -->
+    <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" novalidate>
+      
+      <div class="pq-form-group">
+        <label for="username">NOMBRE DE AVENTURERO</label>
+        <div class="pq-input-wrapper">
+          <span class="pq-input-icon">👤</span>
+          <input
+            id="username"
+            type="text"
+            class="pq-input has-icon"
+            formControlName="username"
+            placeholder="Tu nombre de usuario"
+            autocomplete="username"
+          />
+        </div>
+        @if (loginForm.get('username')?.invalid && loginForm.get('username')?.touched) {
+          <span class="error-msg">Ingresa tu nombre de aventurero.</span>
+        }
+      </div>
+
+      <div class="pq-form-group">
+        <label for="password">CLAVE DE ACCESO</label>
+        <div class="pq-input-wrapper">
+          <span class="pq-input-icon">🔒</span>
+          <input
+            id="password"
+            type="password"
+            class="pq-input has-icon"
+            formControlName="password"
+            placeholder="••••••••"
+            autocomplete="current-password"
+          />
+        </div>
+        @if (loginForm.get('password')?.invalid && loginForm.get('password')?.touched) {
+          <span class="error-msg">La clave debe tener al menos 4 caracteres.</span>
+        }
+      </div>
+
+      @if (errorMessage) {
+        <div class="alert-error">{{ errorMessage }}</div>
+      }
+
+      <!-- Botones de acción -->
+      <div class="auth-actions">
+        <a routerLink="/menu" class="pq-btn pq-btn--primary pq-btn--block">
+          <span>▶</span> ENTRAR A LA AVENTURA
+        </a>
+
+        <a routerLink="/registro" class="pq-btn pq-btn--secondary pq-btn--block">
+          <span>✦</span> CREAR CUENTA NUEVA
+        </a>
+      </div>
+    </form>
+
+    <!-- Pie de tarjeta con insignias -->
+    <footer class="auth-footer">
+      <p class="footer-label">NUEVOS DESAFÍOS TE ESPERAN</p>
+      <div class="footer-pills">
+        <span class="pq-badge pq-badge--mission">Aprende</span>
+        <span class="pq-badge pq-badge--info">Programa</span>
+        <span class="pq-badge pq-badge--level">Diviértete</span>
+      </div>
+    </footer>
+
+  </section>
+</main>

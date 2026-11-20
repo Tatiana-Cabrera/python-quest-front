@@ -1,0 +1,136 @@
+.study-container {
+  min-height: 100vh;
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 1rem 1.25rem 2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.15rem;
+}
+
+.header-left {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.btn-back {
+  padding: 0.45rem 0.9rem;
+  font-size: 0.82rem;
+}
+
+.intro-banner {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+
+  &__icon {
+    font-size: 2.4rem;
+    flex-shrink: 0;
+  }
+
+  &__text {
+    font-size: 0.92rem;
+    color: var(--pq-text-muted);
+  }
+}
+
+.concepts-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 1.15rem;
+}
+
+.concept-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+
+  &__header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 0.75rem;
+  }
+
+  &__title {
+    font-family: var(--pq-font-display);
+    font-size: 1.15rem;
+    margin-top: 0.35rem;
+  }
+
+  &__desc {
+    font-size: 0.9rem;
+    color: var(--pq-text-muted);
+  }
+
+  &__tip {
+    font-size: 0.82rem;
+    color: var(--pq-text-main);
+    background-color: rgba(251, 191, 36, 0.08);
+    border-left: 3px solid var(--pq-gold);
+    padding: 0.55rem 0.75rem;
+    border-radius: 0 var(--pq-radius-sm) var(--pq-radius-sm) 0;
+
+    strong {
+      color: var(--pq-gold);
+    }
+  }
+}
+
+.keyword-pill {
+  font-family: var(--pq-font-mono);
+  font-size: 0.82rem;
+  color: var(--pq-syntax-var);
+  background-color: var(--pq-bg-terminal);
+  border: 1px solid var(--pq-border-subtle);
+  padding: 0.25rem 0.6rem;
+  border-radius: var(--pq-radius-sm);
+}
+
+.concept-editor {
+  min-height: 95px;
+}
+
+.concept-console {
+  min-height: 54px;
+}
+
+/* Tabla Diccionario Bilingüe */
+.glossary-table-wrapper {
+  overflow-x: auto;
+}
+
+.glossary-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+
+  th, td {
+    text-align: left;
+    padding: 0.75rem 0.9rem;
+    border-bottom: 1px solid var(--pq-border-subtle);
+  }
+
+  th {
+    font-family: var(--pq-font-display);
+    text-transform: uppercase;
+    font-size: 0.78rem;
+    letter-spacing: 0.05em;
+    color: var(--pq-cyan);
+  }
+
+  td {
+    color: var(--pq-text-muted);
+    strong { color: var(--pq-text-main); }
+  }
+
+  .code-token {
+    font-family: var(--pq-font-mono);
+    color: var(--pq-emerald);
+    background: var(--pq-bg-terminal);
+    padding: 0.2rem 0.5rem;
+    border-radius: 4px;
+  }
+}

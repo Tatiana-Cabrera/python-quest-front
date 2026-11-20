@@ -1,0 +1,109 @@
+<main class="pq-auth-wrapper">
+  <section class="pq-panel pq-panel--neon-cyan pq-auth-card">
+
+    <!-- Encabezado -->
+    <header class="auth-header">
+      <div class="pq-title-brand">
+        <span class="brand-icon">⚔️</span>
+        <span>PYTHON QUEST</span>
+      </div>
+      <p class="auth-subtitle">PROTOCOLO DE NUEVO AVENTURERO</p>
+    </header>
+
+    <div class="welcome-block">
+      <h1 class="welcome-title">CREA TU PERSONAJE</h1>
+      <p class="welcome-desc">Elige tu avatar y define tus credenciales de acceso.</p>
+    </div>
+
+    <form [formGroup]="registroForm" (ngSubmit)="onSubmit()" novalidate>
+
+      <!-- Selector de Avatar -->
+      <div class="pq-form-group">
+        <label>ELIGE TU AVATAR</label>
+        <div class="avatar-selector">
+          @for (avatar of avatars; track avatar.id) {
+            <button
+              type="button"
+              class="avatar-option"
+              [class.selected]="registroForm.get('avatarId')?.value === avatar.id"
+              (click)="selectAvatar(avatar.id)"
+              [title]="avatar.name"
+            >
+              <span class="avatar-emoji">{{ avatar.icon }}</span>
+              <span class="avatar-name">{{ avatar.name }}</span>
+            </button>
+          }
+        </div>
+      </div>
+
+      <!-- Nombre de usuario -->
+      <div class="pq-form-group">
+        <label for="reg-username">NOMBRE DE AVENTURERO</label>
+        <div class="pq-input-wrapper">
+          <span class="pq-input-icon">👤</span>
+          <input
+            id="reg-username"
+            type="text"
+            class="pq-input has-icon"
+            formControlName="username"
+            placeholder="Ej. MagoPython99"
+            autocomplete="username"
+          />
+        </div>
+        @if (registroForm.get('username')?.invalid && registroForm.get('username')?.touched) {
+          <span class="error-msg">Mínimo 3 caracteres para tu nombre.</span>
+        }
+      </div>
+
+      <!-- Contraseña -->
+      <div class="pq-form-group">
+        <label for="reg-password">CLAVE DE ACCESO</label>
+        <div class="pq-input-wrapper">
+          <span class="pq-input-icon">🔒</span>
+          <input
+            id="reg-password"
+            type="password"
+            class="pq-input has-icon"
+            formControlName="password"
+            placeholder="Mínimo 6 caracteres"
+            autocomplete="new-password"
+          />
+        </div>
+        @if (registroForm.get('password')?.invalid && registroForm.get('password')?.touched) {
+          <span class="error-msg">La clave debe tener al menos 6 caracteres.</span>
+        }
+      </div>
+
+      <!-- Confirmar contraseña -->
+      <div class="pq-form-group">
+        <label for="reg-confirm">CONFIRMAR CLAVE DE ACCESO</label>
+        <div class="pq-input-wrapper">
+          <span class="pq-input-icon">🛡️</span>
+          <input
+            id="reg-confirm"
+            type="password"
+            class="pq-input has-icon"
+            formControlName="confirmPassword"
+            placeholder="Repite tu clave"
+            autocomplete="new-password"
+          />
+        </div>
+        @if (registroForm.hasError('passwordMismatch') && registroForm.get('confirmPassword')?.touched) {
+          <span class="error-msg">Las claves de acceso no coinciden.</span>
+        }
+      </div>
+
+      <!-- Botones -->
+      <div class="auth-actions">
+        <button type="submit" class="pq-btn pq-btn--primary pq-btn--block" [disabled]="registroForm.invalid">
+          <span>✦</span> REGISTRAR PERSONAJE
+        </button>
+
+        <a routerLink="/login" class="pq-btn pq-btn--secondary pq-btn--block">
+          <span>←</span> YA TENGO UNA CUENTA
+        </a>
+      </div>
+
+    </form>
+  </section>
+</main>
