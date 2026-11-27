@@ -1,6 +1,6 @@
 <main class="pq-auth-wrapper">
   <section class="pq-panel pq-panel--neon-cyan pq-auth-card">
-    
+
     <!-- Encabezado de marca -->
     <header class="auth-header">
       <div class="pq-title-brand">
@@ -13,7 +13,6 @@
     <!-- Contenedor de Avatar / Mascota -->
     <div class="avatar-showcase">
       <div class="avatar-frame">
-        <!-- Reemplaza el src por tu asset local, ej: assets/images/hero-avatar.png -->
         <span class="avatar-placeholder" aria-hidden="true">🤖</span>
       </div>
     </div>
@@ -26,7 +25,7 @@
 
     <!-- Formulario de acceso -->
     <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" novalidate>
-      
+
       <div class="pq-form-group">
         <label for="username">NOMBRE DE AVENTURERO</label>
         <div class="pq-input-wrapper">
@@ -36,12 +35,26 @@
             type="text"
             class="pq-input has-icon"
             formControlName="username"
-            placeholder="Tu nombre de usuario"
+            placeholder="Ej. Mago_Python99"
             autocomplete="username"
+            maxlength="20"
+            (input)="onUsernameInput($event)"
           />
         </div>
+        <small class="field-hint">
+          Permitidos: letras (A-Z), números (0-9) y guion bajo (_). Sin espacios ni acentos (3-20 caracteres).
+        </small>
+        @if (usernameCharWarning) {
+          <span class="warn-msg">Se eliminó un carácter no permitido. Usa solo letras, números y "_".</span>
+        }
         @if (loginForm.get('username')?.invalid && loginForm.get('username')?.touched) {
-          <span class="error-msg">Ingresa tu nombre de aventurero.</span>
+          @if (loginForm.get('username')?.hasError('required')) {
+            <span class="error-msg">Ingresa tu nombre de aventurero.</span>
+          } @else if (loginForm.get('username')?.hasError('minlength')) {
+            <span class="error-msg">El nombre debe tener al menos 3 caracteres.</span>
+          } @else if (loginForm.get('username')?.hasError('pattern')) {
+            <span class="error-msg">Solo se permiten letras, números y guion bajo (_).</span>
+          }
         }
       </div>
 
@@ -51,27 +64,61 @@
           <span class="pq-input-icon">🔒</span>
           <input
             id="password"
-            type="password"
-            class="pq-input has-icon"
+            [type]="showPassword ? 'text' : 'password'"
+            class="pq-input has-icon has-toggle"
             formControlName="password"
             placeholder="••••••••"
             autocomplete="current-password"
+            maxlength="24"
+            (input)="onPasswordInput($event)"
           />
+          <button
+            type="button"
+            class="password-toggle-btn"
+            (click)="togglePasswordVisibility()"
+            [attr.aria-label]="showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'"
+            [title]="showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'"
+          >
+            @if (showPassword) {
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/>
+                <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/>
+                <line x1="1" y1="1" x2="23" y2="23"/>
+              </svg>
+            } @else {
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                <circle cx="12" cy="12" r="3"/>
+              </svg>
+            }
+          </button>
         </div>
+        <small class="field-hint">
+          Permitidos: letras (A-Z), números (0-9) y símbolos (!&#64;#$%^&amp;*._-). Sin espacios (4-24 caracteres).
+        </small>
+        @if (passwordCharWarning) {
+          <span class="warn-msg">Se eliminó un carácter no permitido (no se permiten espacios ni acentos).</span>
+        }
         @if (loginForm.get('password')?.invalid && loginForm.get('password')?.touched) {
-          <span class="error-msg">La clave debe tener al menos 4 caracteres.</span>
+          @if (loginForm.get('password')?.hasError('required')) {
+            <span class="error-msg">Ingresa tu clave de acceso.</span>
+          } @else if (loginForm.get('password')?.hasError('minlength')) {
+            <span class="error-msg">La clave debe tener al menos 4 caracteres.</span>
+          } @else if (loginForm.get('password')?.hasError('pattern')) {
+            <span class="error-msg">Contiene caracteres no permitidos.</span>
+          }
         }
       </div>
 
       @if (errorMessage) {
-        <div class="alert-error">{{ errorMessage }}</div>
+        <div class="alert-error" role="alert">{{ errorMessage }}</div>
       }
 
       <!-- Botones de acción -->
       <div class="auth-actions">
-        <a routerLink="/menu" class="pq-btn pq-btn--primary pq-btn--block">
+        <button type="submit" class="pq-btn pq-btn--primary pq-btn--block">
           <span>▶</span> ENTRAR A LA AVENTURA
-        </a>
+        </button>
 
         <a routerLink="/registro" class="pq-btn pq-btn--secondary pq-btn--block">
           <span>✦</span> CREAR CUENTA NUEVA

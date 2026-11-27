@@ -46,7 +46,7 @@ export class MenuScreen {
       status: 'completed',
       stars: 2,
       xpReward: 150,
-      tip: '¡Excelente! Ya dominas variables y el área del cuadrado (lado * lado). Puedes repetir el reto para conseguir 3 estrellas.'
+      tip: 'Ya dominas variables y el área del cuadrado. Puedes repetir el reto para conseguir 3 estrellas.'
     },
     {
       id: 2,

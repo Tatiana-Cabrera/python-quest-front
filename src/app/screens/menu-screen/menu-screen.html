@@ -143,6 +143,38 @@
 
     <!-- BARRA LATERAL DERECHA: PROGRESO + ACCESO RÁPIDO A CONCEPTOS -->
     <aside class="menu-sidebar">
+      
+      <!-- 4. BLOQUE DE COMPAÑERO DE AVENTURA + BOTÓN DE ACCIÓN -->
+      <section class="pq-panel pq-panel--neon-cyan companion-bar study-card">
+        <div class="companion-info">
+          <div class="companion-avatar" aria-hidden="true">🤖</div>
+          <div class="companion-text">
+            <h3 class="companion-title">Tu compañero de aventura</h3>
+            <p class="companion-message">
+              {{ companionMessage }}
+            </p>
+          </div>
+        </div>
+
+        <div class="companion-cta">
+          <span class="cta-prompt">
+            @if (selectedMission.status === 'locked') {
+              Completa el nivel anterior para desbloquear
+            } @else {
+              ¿Listo para: <strong>{{ selectedMission.title }}</strong>?
+            }
+          </span>
+          <button
+            type="button"
+            class="pq-btn pq-btn--primary"
+            [disabled]="selectedMission.status === 'locked'"
+            (click)="startMission(selectedMission)"
+          >
+            <span>▶</span>
+            {{ selectedMission.status === 'completed' ? 'REPETIR MISIÓN' : 'SEGUIR LA MISIÓN' }}
+          </button>
+        </div>
+      </section>
 
       <!-- Widget de Progreso Circular -->
       <section class="pq-panel pq-panel--neon-emerald progress-card">
@@ -162,64 +194,10 @@
         </div>
       </section>
 
-      <!-- Acceso rápido al Repositorio de Estudio (sin penalización) -->
-      <section class="pq-panel study-card">
-        <h2 class="pq-section-header">📚 Biblioteca de Apoyo</h2>
-        <p class="study-card__desc">Consulta fórmulas o sintaxis cuando lo necesites.</p>
-
-        <div class="study-links">
-          <a routerLink="/matematicas" class="study-tile study-tile--math">
-            <span class="study-tile__icon">📐</span>
-            <div>
-              <strong>Fórmulas 2D y 3D</strong>
-              <small>Áreas, perímetros y volúmenes</small>
-            </div>
-          </a>
-
-          <a routerLink="/python-basico" class="study-tile study-tile--python">
-            <span class="study-tile__icon">🐍</span>
-            <div>
-              <strong>Sintaxis Python</strong>
-              <small>Variables, print() y operadores</small>
-            </div>
-          </a>
-        </div>
-      </section>
-
     </aside>
-  </main>
+  </main> 
 
-  <!-- 4. BARRA INFERIOR: COMPAÑERO DE AVENTURA + BOTÓN DE ACCIÓN -->
-  <footer class="pq-panel pq-panel--neon-cyan companion-bar">
-    <div class="companion-info">
-      <div class="companion-avatar" aria-hidden="true">🤖</div>
-      <div class="companion-text">
-        <h3 class="companion-title">Tu compañero de aventura</h3>
-        <p class="companion-message">
-          {{ companionMessage }}
-        </p>
-      </div>
-    </div>
 
-    <div class="companion-cta">
-      <span class="cta-prompt">
-        @if (selectedMission.status === 'locked') {
-          Completa el nivel anterior para desbloquear
-        } @else {
-          ¿Listo para: <strong>{{ selectedMission.title }}</strong>?
-        }
-      </span>
-      <button
-        type="button"
-        class="pq-btn pq-btn--primary"
-        [disabled]="selectedMission.status === 'locked'"
-        (click)="startMission(selectedMission)"
-      >
-        <span>▶</span>
-        {{ selectedMission.status === 'completed' ? 'REPETIR MISIÓN' : 'CONTINUAR AVENTURA' }}
-      </button>
-    </div>
-  </footer>
 
 </div>
 

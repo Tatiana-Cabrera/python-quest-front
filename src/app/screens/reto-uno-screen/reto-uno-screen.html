@@ -3,7 +3,7 @@
   <!-- 1. BARRA SUPERIOR (HUD) -->
   <header class="pq-topbar">
     <div class="header-left">
-      <a routerLink="/menu" class="pq-btn pq-btn--secondary btn-sm">← Mapa</a>
+      <a routerLink="/menu" class="pq-btn pq-btn--secondary btn-sm">← Regresar al mapa</a>
       <div class="pq-title-brand">
         <span aria-hidden="true">⚔️</span>
         <span>PYTHON QUEST</span>
@@ -28,7 +28,7 @@
   <!-- 2. LAYOUT PRINCIPAL DE LA ARENA (2 COLUMNAS) -->
   <main class="pq-arena-grid pq-arena-grid--two-cols">
 
-    <!-- COLUMNA IZQUIERDA: MISIÓN, RECOMPENSA, PISTAS Y COMPAÑERO -->
+    <!-- COLUMNA IZQUIERDA: MISIÓN, RECOMPENSA, BOTÓN DE AYUDA Y COMPAÑERO -->
     <aside class="pq-panel pq-panel--neon-cyan mission-panel">
       <div>
         <div class="mission-title-row">
@@ -37,7 +37,7 @@
         </div>
         <h2 class="mission-name">El Hechizo de Energía (Área 2D)</h2>
 
-        <!-- Pergamino de instrucciones (Puente Bilingüe) -->
+        <!-- Pergamino de instrucciones -->
         <div class="pq-mission-scroll">
           <p><strong>¡El puente mágico está roto!</strong></p>
           <p class="mt-sm">
@@ -45,9 +45,9 @@
             <span class="highlight">lado = 10</span>.
           </p>
           <ol class="steps-list">
-            <li>Usa la variable <span class="code-inline">lado = 10</span>.</li>
-            <li>Calcula el área del cuadrado en la variable <span class="code-inline">area</span> (<span class="code-inline">lado * lado</span>).</li>
-            <li>Muestra el resultado usando <span class="code-inline">print(area)</span>.</li>
+            <li>Usa la variable <span class="code-inline">lado = 10</span> (ya definida).</li>
+            <li>Calcula el área del cuadrado en la línea 3 (<span class="code-inline">area = ...</span>).</li>
+            <li>El resultado se mostrará automáticamente con <span class="code-inline">print(area)</span>.</li>
           </ol>
         </div>
 
@@ -63,36 +63,12 @@
           </div>
         </div>
 
-        <!-- Pistas progresivas (Sin penalización) -->
-        <div class="hints-section">
-          <div class="hints-header">
-            <span class="pq-section-header gold">💡 ¿Necesitas ayuda?</span>
-            <a routerLink="/matematicas" class="mini-link">Ver fórmulas ↗</a>
-          </div>
-
-          <div class="hints-buttons">
-            <button type="button" class="hint-btn" [class.active]="activeHint === 1" (click)="toggleHint(1)">
-              Pista 1: Fórmula
-            </button>
-            <button type="button" class="hint-btn" [class.active]="activeHint === 2" (click)="toggleHint(2)">
-              Pista 2: Sintaxis
-            </button>
-            <button type="button" class="hint-btn" [class.active]="activeHint === 3" (click)="toggleHint(3)">
-              Pista 3: Ejemplo
-            </button>
-          </div>
-
-          @if (activeHint > 0) {
-            <div class="hint-box" role="status">
-              @if (activeHint === 1) {
-                <p>El área de un cuadrado se calcula multiplicando su lado por sí mismo: <strong>lado × lado</strong> (10 × 10 = 100).</p>
-              } @else if (activeHint === 2) {
-                <p>En Python, la multiplicación se escribe con asterisco (<code>*</code>) y para mostrar el valor usas <code>print(area)</code>.</p>
-              } @else if (activeHint === 3) {
-                <pre class="hint-code">lado = 10&#10;area = lado * lado&#10;print(area)</pre>
-              }
-            </div>
-          }
+        <!-- Disparador del Modal de Ayuda -->
+        <div class="hints-trigger-box">
+          <button type="button" class="help-modal-trigger" (click)="openHelpModal()">
+            <span aria-hidden="true">💡</span>
+            <span>¿Necesitas ayuda? Ver pistas</span>
+          </button>
         </div>
       </div>
 
@@ -109,28 +85,16 @@
       <!-- FILA SUPERIOR: CANVAS 2D Y TERMINAL DE CÓDIGO -->
       <div class="top-workspace">
 
-        <!-- VIEWPORT DEL VIDEOJUEGO 2D -->
-        <!-- VIEWPORT DEL VIDEOJUEGO 2D -->
-        <div class="pq-panel pq-panel--neon-cyan game-panel" [class.is-expanded]="isGameExpanded">
+        <!-- VIEWPORT DEL VIDEOJUEGO 2D (sin botón de expandir) -->
+        <div class="pq-panel pq-panel--neon-cyan game-panel">
           <div class="game-hud">
             <span class="game-hud__label">
               ⚡ ENERGÍA DEL PUENTE: <strong>{{ energyValue }} / 100</strong>
             </span>
 
-            <div class="game-hud__actions">
-              <span class="pq-badge" [class.pq-badge--mission]="gameUnlocked" [class.pq-badge--info]="!gameUnlocked">
-                {{ gameWon ? '🏆 ¡COFRE ABIERTO!' : (gameUnlocked ? '🎮 MODO JUGABLE ACTIVO' : '🔧 MECÁNICA ROTA') }}
-              </span>
-
-              <button
-                type="button"
-                class="expand-btn"
-                (click)="toggleFullscreen()"
-                [title]="isGameExpanded ? 'Salir de pantalla completa (Esc)' : 'Expandir juego'"
-              >
-                {{ isGameExpanded ? '✕ Minimizar' : '⛶ Expandir' }}
-              </button>
-            </div>
+            <span class="pq-badge" [class.pq-badge--mission]="gameUnlocked" [class.pq-badge--info]="!gameUnlocked">
+              {{ gameWon ? '🏆 ¡COFRE ABIERTO!' : (gameUnlocked ? '🎮 MODO JUGABLE ACTIVO' : '🔧 MECÁNICA ROTA') }}
+            </span>
           </div>
 
           <!-- Barra de energía del puente -->
@@ -162,7 +126,7 @@
             }
           </div>
 
-          <!-- Controles del juego (visibles cuando se repara el código) -->
+          <!-- Controles del juego -->
           <div class="game-controls-bar">
             @if (gameUnlocked) {
               <span class="controls-hint">Usa <strong>← →</strong> (o A/D) para caminar y <strong>Espacio</strong> para saltar</span>
@@ -196,16 +160,16 @@
           </div>
         </div>
 
-        <!-- TERMINAL DE HECHIZOS (EDITOR PYTHON + TECLADO ASISTIDO) -->
+        <!-- TERMINAL DE HECHIZOS (EDITOR CON ZONA EDITABLE BLOQUEADA) -->
         <div class="pq-panel pq-panel--neon-emerald editor-panel">
           <div class="editor-header">
             <h2 class="pq-section-header">🔮 TERMINAL DE HECHIZOS (PYTHON)</h2>
             <button type="button" class="reset-code-btn" (click)="resetCode()">↺ Reiniciar</button>
           </div>
 
-          <!-- Teclado asistido HCI (inserta fragmentos con un clic) -->
+          <!-- Teclado asistido HCI (inserta bloques en la zona editable) -->
           <div class="snippet-bar" aria-label="Teclado asistido de Python">
-            <span class="snippet-label">Insertar:</span>
+            <span class="snippet-label">Insertar bloque:</span>
             @for (chip of codeSnippets; track chip.label) {
               <button type="button" class="snippet-chip" (click)="insertSnippet(chip.value)">
                 {{ chip.label }}
@@ -213,23 +177,44 @@
             }
           </div>
 
-          <!-- Editor con números de línea -->
-          <div class="pq-code-editor code-area-wrapper">
-            <div class="pq-code-editor__lines" aria-hidden="true">
-              @for (line of lineNumbers; track line) {
-                <div>{{ line }}</div>
-              }
+          <!-- Editor estructurado: solo la línea 3 es editable -->
+          <div class="pq-code-editor structured-editor" (click)="focusCodeInput()">
+            <div class="code-line code-line--readonly">
+              <span class="line-num" aria-hidden="true">1</span>
+              <span class="code-comment"># Repara el puente cuadrado de lado 10</span>
             </div>
-            <textarea
-              #codeInput
-              class="code-textarea"
-              [(ngModel)]="userCode"
-              spellcheck="false"
-              autocomplete="off"
-              autocapitalize="off"
-              aria-label="Editor de código Python"
-            ></textarea>
+
+            <div class="code-line code-line--readonly">
+              <span class="line-num" aria-hidden="true">2</span>
+              <span><span class="code-var">lado</span> = <span class="code-num">10</span></span>
+            </div>
+
+            <div class="code-line code-line--editable">
+              <span class="line-num" aria-hidden="true">3</span>
+              <span class="editable-prefix"><span class="code-var">area</span> = </span>
+              <input
+                #codeInput
+                type="text"
+                class="editable-code-input"
+                [(ngModel)]="areaExpression"
+                (keydown.enter)="runCode()"
+                placeholder="escribe o inserta aquí..."
+                spellcheck="false"
+                autocomplete="off"
+                autocapitalize="off"
+                aria-label="Zona editable para calcular la variable area"
+              />
+            </div>
+
+            <div class="code-line code-line--readonly">
+              <span class="line-num" aria-hidden="true">4</span>
+              <span><span class="code-fn">print</span>(<span class="code-var">area</span>)</span>
+            </div>
           </div>
+
+          <small class="editor-lock-note">
+            🔒 Solo puedes insertar código en la línea 3 (después de <code>area =</code>).
+          </small>
         </div>
       </div>
 
@@ -269,3 +254,52 @@
     </section>
   </main>
 </div>
+
+<!-- MODAL EXPANDIBLE DE AYUDA (PISTAS PROGRESIVAS) -->
+@if (showHelpModal) {
+  <div class="modal-backdrop" (click)="closeHelpModal()" role="dialog" aria-modal="true" aria-labelledby="help-modal-title">
+    <section class="pq-panel pq-panel--neon-cyan modal-card" (click)="$event.stopPropagation()">
+      <header class="modal-header">
+        <h2 id="help-modal-title" class="pq-section-header gold">💡 ¿Necesitas ayuda?</h2>
+        <button type="button" class="close-btn" (click)="closeHelpModal()" aria-label="Cerrar ventana de ayuda">✕</button>
+      </header>
+
+      <p class="modal-intro">
+        Selecciona una pista progresiva sin penalización de puntos para resolver la Misión 1:
+      </p>
+
+      <div class="modal-hints-buttons">
+        <button type="button" class="hint-btn" [class.active]="activeHint === 1" (click)="toggleHint(1)">
+          Pista 1: Fórmula
+        </button>
+        <button type="button" class="hint-btn" [class.active]="activeHint === 2" (click)="toggleHint(2)">
+          Pista 2: Sintaxis
+        </button>
+        <button type="button" class="hint-btn" [class.active]="activeHint === 3" (click)="toggleHint(3)">
+          Pista 3: Ejemplo
+        </button>
+      </div>
+
+      @if (activeHint > 0) {
+        <div class="hint-box" role="status">
+          @if (activeHint === 1) {
+            <p>El área de un cuadrado se calcula multiplicando su lado por sí mismo: <strong>lado × lado</strong> (10 × 10 = 100).</p>
+          } @else if (activeHint === 2) {
+            <p>En Python, la multiplicación se escribe con asterisco (<code>*</code>) y la potencia al cuadrado con doble asterisco (<code>** 2</code>).</p>
+          } @else if (activeHint === 3) {
+            <pre class="hint-code">lado = 10&#10;area = lado * lado&#10;print(area)</pre>
+          }
+        </div>
+      }
+
+      <footer class="modal-footer">
+        <a routerLink="/matematicas" class="pq-btn pq-btn--secondary" (click)="closeHelpModal()">
+          📐 Ver fórmulas ↗
+        </a>
+        <button type="button" class="pq-btn pq-btn--primary" (click)="closeHelpModal()">
+          Volver al reto
+        </button>
+      </footer>
+    </section>
+  </div>
+}

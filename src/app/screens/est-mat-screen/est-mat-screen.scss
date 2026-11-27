@@ -53,7 +53,7 @@
 
 .math-grid {
   display: grid;
-  grid-template-columns: 360px 1fr;
+  grid-template-columns: 340px 1fr;
   gap: 1.25rem;
   align-items: start;
 
@@ -101,12 +101,6 @@
     font-family: var(--pq-font-mono);
     font-size: 0.85rem;
     color: var(--pq-emerald);
-    margin-bottom: 0.45rem;
-  }
-
-  &__game {
-    font-size: 0.78rem;
-    color: var(--pq-text-muted);
   }
 }
 
@@ -163,9 +157,81 @@
   padding: 1rem;
 }
 
-.sliders-grid {
+.interactive-stage {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  grid-template-columns: 280px 1fr;
+  gap: 1.25rem;
+  align-items: center;
+
+  @media (max-width: 720px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.shape-stage {
+  background: radial-gradient(circle at center, rgba(0, 210, 255, 0.08), rgba(5, 8, 12, 0.9));
+  border: 1px solid var(--pq-border-cyan);
+  border-radius: var(--pq-radius-md);
+  padding: 0.5rem;
+  display: grid;
+  place-items: center;
+}
+
+.shape-svg {
+  width: 100%;
+  max-width: 280px;
+  height: 200px;
+  overflow: visible;
+}
+
+.svg-shape-fill {
+  fill: rgba(0, 230, 118, 0.22);
+  stroke: #00e676;
+  stroke-width: 2.5;
+  filter: drop-shadow(0 0 8px rgba(0, 230, 118, 0.35));
+}
+
+.svg-prism-front {
+  fill: rgba(0, 210, 255, 0.25);
+  stroke: #00d2ff;
+  stroke-width: 2;
+}
+
+.svg-prism-top {
+  fill: rgba(0, 230, 118, 0.32);
+  stroke: #00e676;
+  stroke-width: 2;
+}
+
+.svg-prism-side {
+  fill: rgba(14, 165, 233, 0.45);
+  stroke: #38bdf8;
+  stroke-width: 2;
+}
+
+.svg-equator {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.45);
+  stroke-width: 1.5;
+  stroke-dasharray: 5 4;
+}
+
+.svg-guide-line {
+  stroke: #fbbf24;
+  stroke-width: 1.8;
+  stroke-dasharray: 4 4;
+}
+
+.svg-dim-label {
+  fill: #e2e8f0;
+  font-family: var(--pq-font-mono);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.sliders-grid {
+  display: flex;
+  flex-direction: column;
   gap: 1rem;
 }
 
@@ -191,7 +257,7 @@
 }
 
 .mini-editor {
-  min-height: 110px;
+  min-height: 60px;
   margin-bottom: 0.75rem;
 }
 

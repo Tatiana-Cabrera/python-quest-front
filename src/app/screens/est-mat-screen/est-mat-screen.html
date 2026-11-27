@@ -2,7 +2,7 @@
   <!-- Encabezado -->
   <header class="pq-topbar">
     <div class="header-left">
-      <a routerLink="/menu" class="pq-btn pq-btn--secondary btn-back">← Mapa</a>
+      <a routerLink="/menu" class="pq-btn pq-btn--secondary btn-back">← Regresar al mapa</a>
       <div class="pq-title-brand">
         <span aria-hidden="true">📐</span>
         <span>MATEMÁTICAS APLICADAS</span>
@@ -59,12 +59,11 @@
           </div>
           <h2 class="figure-card__name">{{ fig.name }}</h2>
           <p class="figure-card__formula">{{ fig.mathFormula }}</p>
-          <span class="figure-card__game">🎮 {{ fig.gameUse }}</span>
         </button>
       }
     </section>
 
-    <!-- Panel de detalle y simulador -->
+    <!-- Panel de detalle y simulador interactivo -->
     <section class="pq-panel pq-panel--neon-emerald lab-panel" aria-live="polite">
       <div class="lab-header">
         <div>
@@ -79,44 +78,105 @@
 
       <p class="lab-explanation">{{ selectedFigure.explanation }}</p>
 
-      <div class="pq-mission-scroll game-context">
-        <span class="highlight">Aplicación en el videojuego:</span> {{ selectedFigure.gameContext }}
-      </div>
-
-      <!-- Controles interactivos -->
+      <!-- Visualizador Interactivo + Controles -->
       <div class="simulator-box">
         <h3 class="pq-section-header emerald">⚡ Prueba la fórmula en vivo</h3>
-        <div class="sliders-grid">
-          <div class="slider-group">
-            <label for="paramA">
-              {{ selectedFigure.paramALabel }}: <strong>{{ paramA }}</strong>
-            </label>
-            <input id="paramA" type="range" min="1" max="20" [(ngModel)]="paramA" />
+
+        <div class="interactive-stage">
+          <!-- Figura SVG dinámica -->
+          <div class="shape-stage" aria-label="Representación visual interactiva de la figura">
+            <svg viewBox="0 0 280 200" class="shape-svg" role="img" [attr.aria-label]="selectedFigure.name">
+              <defs>
+                <radialGradient id="sphereGrad" cx="35%" cy="30%" r="65%">
+                  <stop offset="0%" stop-color="#67e8f9" stop-opacity="0.95" />
+                  <stop offset="55%" stop-color="#0ea5e9" stop-opacity="0.65" />
+                  <stop offset="100%" stop-color="#1e1b4b" stop-opacity="0.9" />
+                </radialGradient>
+              </defs>
+
+              @if (selectedFigure.id === 'cuadrado') {
+                <rect
+                  [attr.x]="squareX"
+                  [attr.y]="squareY"
+                  [attr.width]="squareSize"
+                  [attr.height]="squareSize"
+                  class="svg-shape-fill"
+                  rx="3"
+                />
+                <text x="140" [attr.y]="squareY + squareSize + 18" class="svg-dim-label" text-anchor="middle">
+                  lado = {{ paramA }}
+                </text>
+                <text [attr.x]="squareX - 10" y="104" class="svg-dim-label" text-anchor="end">
+                  {{ paramA }}
+                </text>
+              } @else if (selectedFigure.id === 'triangulo') {
+                <polygon [attr.points]="trianglePoints" class="svg-shape-fill" />
+                <line x1="140" [attr.y1]="triangleTopY" x2="140" [attr.y2]="triangleBaseY" class="svg-guide-line" />
+                <text x="140" [attr.y]="triangleBaseY + 18" class="svg-dim-label" text-anchor="middle">
+                  base = {{ paramA }}
+                </text>
+                <text x="148" y="104" class="svg-dim-label" text-anchor="start">
+                  h = {{ paramB }}
+                </text>
+              } @else if (selectedFigure.id === 'circulo') {
+                <circle cx="140" cy="100" [attr.r]="circleRadius" class="svg-shape-fill" />
+                <line x1="140" y1="100" [attr.x2]="140 + circleRadius" y2="100" class="svg-guide-line" />
+                <circle cx="140" cy="100" r="3" fill="#fbbf24" />
+                <text [attr.x]="140 + circleRadius / 2" y="92" class="svg-dim-label" text-anchor="middle">
+                  r = {{ paramA }}
+                </text>
+              } @else if (selectedFigure.id === 'prisma') {
+                <polygon [attr.points]="prismFaces.top" class="svg-prism-top" />
+                <polygon [attr.points]="prismFaces.side" class="svg-prism-side" />
+                <polygon [attr.points]="prismFaces.front" class="svg-prism-front" />
+                <text [attr.x]="prismFaces.labelX" [attr.y]="prismFaces.labelY" class="svg-dim-label" text-anchor="middle">
+                  {{ paramA }} × {{ paramB }} × {{ paramC }}
+                </text>
+              } @else if (selectedFigure.id === 'esfera') {
+                <circle cx="140" cy="100" [attr.r]="sphereRadius" fill="url(#sphereGrad)" stroke="#00d2ff" stroke-width="2" />
+                <ellipse cx="140" cy="100" [attr.rx]="sphereRadius" [attr.ry]="sphereRadius * 0.32" class="svg-equator" />
+                <line x1="140" y1="100" [attr.x2]="140 + sphereRadius" y2="100" class="svg-guide-line" />
+                <circle cx="140" cy="100" r="3" fill="#fbbf24" />
+                <text [attr.x]="140 + sphereRadius / 2" y="92" class="svg-dim-label" text-anchor="middle">
+                  r = {{ paramA }}
+                </text>
+              }
+            </svg>
           </div>
 
-          @if (selectedFigure.paramBLabel) {
+          <!-- Sliders -->
+          <div class="sliders-grid">
             <div class="slider-group">
-              <label for="paramB">
-                {{ selectedFigure.paramBLabel }}: <strong>{{ paramB }}</strong>
+              <label for="paramA">
+                {{ selectedFigure.paramALabel }}: <strong>{{ paramA }}</strong>
               </label>
-              <input id="paramB" type="range" min="1" max="20" [(ngModel)]="paramB" />
+              <input id="paramA" type="range" min="1" max="20" [(ngModel)]="paramA" />
             </div>
-          }
 
-          @if (selectedFigure.paramCLabel) {
-            <div class="slider-group">
-              <label for="paramC">
-                {{ selectedFigure.paramCLabel }}: <strong>{{ paramC }}</strong>
-              </label>
-              <input id="paramC" type="range" min="1" max="20" [(ngModel)]="paramC" />
-            </div>
-          }
+            @if (selectedFigure.paramBLabel) {
+              <div class="slider-group">
+                <label for="paramB">
+                  {{ selectedFigure.paramBLabel }}: <strong>{{ paramB }}</strong>
+                </label>
+                <input id="paramB" type="range" min="1" max="20" [(ngModel)]="paramB" />
+              </div>
+            }
+
+            @if (selectedFigure.paramCLabel) {
+              <div class="slider-group">
+                <label for="paramC">
+                  {{ selectedFigure.paramCLabel }}: <strong>{{ paramC }}</strong>
+                </label>
+                <input id="paramC" type="range" min="1" max="20" [(ngModel)]="paramC" />
+              </div>
+            }
+          </div>
         </div>
       </div>
 
       <!-- Equivalente en Python + Resultado -->
       <div class="code-preview">
-        <h3 class="pq-section-header">🐍 Traducción a Python</h3>
+        <h3 class="pq-section-header">🐍 Expresión en Python</h3>
         <div class="pq-code-editor mini-editor">
           <div class="pq-code-editor__lines" aria-hidden="true">
             @for (line of pythonSnippetLines; track $index) {

@@ -26,7 +26,7 @@ interface Gem {
 })
 export class RetoUnoScreen implements AfterViewInit, OnDestroy {
   @ViewChild('gameCanvas') canvasRef!: ElementRef<HTMLCanvasElement>;
-  @ViewChild('codeInput') codeInputRef!: ElementRef<HTMLTextAreaElement>;
+  @ViewChild('codeInput') codeInputRef!: ElementRef<HTMLInputElement>;
 
   private ctx: CanvasRenderingContext2D | null = null;
   private animationFrameId: number | null = null;
@@ -34,27 +34,25 @@ export class RetoUnoScreen implements AfterViewInit, OnDestroy {
 
   // Estado del reto y del estudiante
   currentXp = 150;
-  activeHint = 0;
+  activeHint = 1;
+  showHelpModal = false;
   compileStatus: 'idle' | 'success' | 'error' = 'idle';
   energyValue = 0;
   gameUnlocked = false;
   gameWon = false;
-  isGameExpanded = false;
 
   consoleOutput = 'Esperando que lances el hechizo...';
   feedbackMessage = '';
-  companionTip = 'Declara la variable "area" multiplicando lado * lado y muéstrala con print(area).';
+  companionTip = 'Completa la línea 3 (area = ) con la fórmula del área del cuadrado para activar el puente.';
 
-  readonly initialCode = `# Repara el puente cuadrado de lado 10
-lado = 10
-area = 
-print(area)`;
-
-  userCode = this.initialCode;
+  // Solo la zona editable después de "area = "
+  areaExpression = '';
 
   codeSnippets = [
     { label: 'lado * lado', value: 'lado * lado' },
     { label: 'lado ** 2', value: 'lado ** 2' },
+    { label: 'lado + lado', value: 'lado + lado' },
+    { label: 'lado * 4', value: 'lado * 4' },
     { label: 'print(area)', value: 'print(area)' }
   ];
 
@@ -88,11 +86,6 @@ print(area)`;
     this.isBrowser = isPlatformBrowser(platformId);
   }
 
-  get lineNumbers(): number[] {
-    const count = Math.max(5, this.userCode.split('\n').length);
-    return Array.from({ length: count }, (_, i) => i + 1);
-  }
-
   get energyBarPercent(): number {
     return Math.min(100, Math.max(0, this.energyValue));
   }
@@ -108,9 +101,11 @@ print(area)`;
   ngAfterViewInit(): void {
     if (!this.isBrowser) return;
     const canvas = this.canvasRef?.nativeElement;
-    if (!canvas) return;
-    this.ctx = canvas.getContext('2d');
-    this.startGameLoop();
+    if (canvas) {
+      this.ctx = canvas.getContext('2d');
+      this.startGameLoop();
+    }
+    this.focusCodeInput();
   }
 
   ngOnDestroy(): void {
@@ -119,149 +114,140 @@ print(area)`;
     }
   }
 
+  focusCodeInput(): void {
+    if (!this.isBrowser) return;
+    setTimeout(() => {
+      const input = this.codeInputRef?.nativeElement;
+      if (input) {
+        input.focus();
+        const len = input.value.length;
+        input.setSelectionRange(len, len);
+      }
+    }, 0);
+  }
+
+  openHelpModal(): void {
+    this.showHelpModal = true;
+    if (this.activeHint === 0) {
+      this.activeHint = 1;
+    }
+  }
+
+  closeHelpModal(): void {
+    this.showHelpModal = false;
+  }
+
   toggleHint(level: number): void {
     this.activeHint = this.activeHint === level ? 0 : level;
   }
 
   resetCode(): void {
-    this.userCode = this.initialCode;
+    this.areaExpression = '';
     this.compileStatus = 'idle';
     this.energyValue = 0;
     this.gameUnlocked = false;
     this.gameWon = false;
     this.consoleOutput = 'Código reiniciado. ¡Intenta de nuevo!';
     this.feedbackMessage = '';
+    this.companionTip = 'Escribe o inserta la fórmula del área del cuadrado en la línea 3.';
     this.resetPlayerPosition();
+    this.focusCodeInput();
   }
 
   insertSnippet(snippet: string): void {
-    const textarea = this.codeInputRef?.nativeElement;
-    if (!textarea) {
-      this.userCode += snippet;
-      return;
-    }
-    const start = textarea.selectionStart;
-    const end = textarea.selectionEnd;
-    this.userCode =
-      this.userCode.substring(0, start) + snippet + this.userCode.substring(end);
-
-    setTimeout(() => {
-      textarea.focus();
-      textarea.setSelectionRange(start + snippet.length, start + snippet.length);
-    });
+    // Inserta el bloque directamente en la única zona editable (area = ___)
+    this.areaExpression = snippet;
+    this.focusCodeInput();
   }
 
-  // Evaluador seguro de Python para el Reto 1 (Área del Cuadrado)
+  // Evaluador seguro con retroalimentación pedagógica por bloque
   runCode(): void {
-    const rawLines = this.userCode
-      .split('\n')
-      .map((l) => l.split('#')[0].trim())
-      .filter((l) => l.length > 0);
+    const raw = this.areaExpression.trim();
+    const normalized = raw.replace(/\s+/g, '');
 
-    const vars: Record<string, number> = {};
-    let printedValue: number | null = null;
-    let hasPrintCall = false;
+    if (!raw) {
+      this.energyValue = 0;
+      this.setError(
+        'SyntaxError: falta completar la expresión después de "area =".',
+        'Lo que buscamos es calcular el área del cuadrado (su superficie interior) multiplicando su lado por sí mismo: "lado * lado" o "lado ** 2". Con lado = 10, esto genera los 100 puntos de energía necesarios.'
+      );
+      this.focusCodeInput();
+      return;
+    }
 
-    for (const line of rawLines) {
-      // Asignación: variable = expresion
-      if (line.includes('=') && !line.startsWith('print(')) {
-        const [lhs, ...rhsParts] = line.split('=');
-        const varName = lhs.trim();
-        const rhs = rhsParts.join('=').trim();
+    // 1. Verificar bloques incorrectos conocidos y explicar qué hace cada uno
+    if (normalized === 'lado+lado') {
+      this.energyValue = 20;
+      this.setError(
+        '20 (Energía insuficiente: 20 / 100)',
+        'El bloque "lado + lado" suma dos lados del cuadrado (10 + 10 = 20), lo cual solo mide dos bordes. Para reparar el puente necesitamos su área (superficie completa), no una suma de lados.'
+      );
+      return;
+    }
 
-        if (!/^[a-zA-Z_]\w*$/.test(varName)) {
-          this.setError(
-            `Nombre de variable inválido: "${varName}".`,
-            'Usa nombres simples sin espacios ni acentos, como "lado" o "area".'
-          );
-          return;
-        }
-        if (!rhs) {
-          this.setError(
-            `SyntaxError: falta el valor después de "${varName} =".`,
-            'Completa la fórmula del área del cuadrado: lado * lado.'
-          );
-          return;
-        }
+    if (normalized === 'lado*4' || normalized === '4*lado') {
+      this.energyValue = 40;
+      this.setError(
+        '40 (Energía insuficiente: 40 / 100)',
+        'El bloque "lado * 4" calcula el perímetro del cuadrado (la suma de sus 4 bordes: 10 × 4 = 40). Para activar el puente necesitamos el área (el espacio interior), multiplicando lado por lado.'
+      );
+      return;
+    }
 
-        const evaluated = this.evalSimpleMath(rhs, vars);
-        if (evaluated === null || Number.isNaN(evaluated)) {
-          this.setError(
-            `Error al evaluar "${rhs}".`,
-            'Revisa que las variables existan y usa operadores válidos (+, -, *, /, **).'
-          );
-          return;
-        }
-        vars[varName] = evaluated;
-      } else if (line.startsWith('print(') && line.endsWith(')')) {
-        hasPrintCall = true;
-        const inner = line.slice(6, -1).trim();
-        const evaluated = this.evalSimpleMath(inner, vars);
-        if (evaluated === null || Number.isNaN(evaluated)) {
-          this.setError(
-            `NameError: no se reconoce "${inner}" dentro de print().`,
-            'Asegúrate de haber creado la variable "area" antes de imprimirla.'
-          );
-          return;
-        }
-        printedValue = evaluated;
-      } else {
-        this.setError(
-          `SyntaxError en la línea: "${line}".`,
-          'Revisa los paréntesis de print(area) o el signo "=" en tus variables.'
-        );
-        return;
+    if (normalized === 'print(area)') {
+      this.energyValue = 0;
+      this.setError(
+        'NameError / Acción incorrecta en la asignación de "area".',
+        'El bloque "print(area)" sirve para mostrar un resultado en la consola, no para calcular un valor numérico. Además, print(area) ya está escrito automáticamente en la línea 4.'
+      );
+      return;
+    }
+
+    // 2. Verificar bloques correctos conocidos
+    const isCorrectBlock = normalized === 'lado*lado' || normalized === 'lado**2';
+    const vars: Record<string, number> = { lado: 10 };
+    const evaluated = this.evalSimpleMath(raw, vars);
+
+    if (isCorrectBlock && evaluated === 100) {
+      this.energyValue = 100;
+      this.compileStatus = 'success';
+      this.consoleOutput = '100';
+      this.feedbackMessage =
+        normalized === 'lado**2'
+          ? '¡Excelente! "lado ** 2" eleva el lado al cuadrado (10² = 100) y activa el puente mágico. ¡Ahora camina hacia el cofre!'
+          : '¡Excelente! "lado * lado" multiplica el lado por sí mismo (10 × 10 = 100) y activa el puente mágico. ¡Ahora camina hacia el cofre!';
+      this.companionTip = '¡Puente reparado! Usa las flechas del teclado (o los botones) y Espacio para recoger las gemas y abrir el cofre.';
+      if (!this.gameUnlocked) {
+        this.gameUnlocked = true;
+        this.currentXp = 300;
       }
+      this.codeInputRef?.nativeElement.blur();
+      return;
     }
 
-    if (vars['area'] === undefined) {
+    // 3. El código NO pertenece a ningún bloque existente:
+    // explicar qué hace la fórmula/acción que buscamos como respuesta
+    if (evaluated !== null && !Number.isNaN(evaluated)) {
+      this.energyValue = Math.max(0, Math.min(100, Math.round(evaluated)));
       this.setError(
-        'No encontramos la variable "area".',
-        'Declara "area = lado * lado" para calcular la energía del puente.'
+        `${evaluated} (Resultado obtenido fuera de los bloques esperados)`,
+        'Tu código no coincide con ninguno de los bloques de la misión. La acción que buscamos es calcular el área del cuadrado usando la variable "lado": multiplicar el lado por sí mismo ("lado * lado") o elevarlo al cuadrado ("lado ** 2") para obtener los 100 puntos de energía del puente.'
       );
-      return;
-    }
-
-    const calculatedArea = vars['area'];
-    this.energyValue = Math.max(0, Math.round(calculatedArea));
-
-    if (!hasPrintCall) {
+    } else {
+      this.energyValue = 0;
       this.setError(
-        `Calculaste area = ${calculatedArea}, pero olvidaste mostrarla.`,
-        'Agrega print(area) al final para activar la consola.'
+        `Error en la expresión: "${raw}".`,
+        'Tu código no pertenece a ninguno de los bloques disponibles. Lo que buscamos en esta línea es expresar la fórmula del área del cuadrado: multiplicar la variable "lado" por sí misma ("lado * lado" o "lado ** 2") para calcular la superficie total de 100 unidades.'
       );
-      return;
     }
-
-    if (calculatedArea !== 100 || printedValue !== 100) {
-      this.gameUnlocked = false;
-      this.compileStatus = 'error';
-      this.consoleOutput = String(printedValue);
-      this.feedbackMessage = `El puente solo recibió ${calculatedArea}/100 de energía. Recuerda: Área del cuadrado = lado * lado (10 * 10).`;
-      this.companionTip = '¡Casi! Revisa la fórmula: multiplicar lado * lado te dará los 100 puntos exactos.';
-      return;
-    }
-
-    // ¡Éxito! Desbloquea el videojuego 2D
-    this.compileStatus = 'success';
-    this.consoleOutput = '100';
-    this.feedbackMessage = '¡Muy bien! El puente mágico se activó. ¡Ahora camina hacia el cofre!';
-    this.companionTip = '¡Puente reparado! Usa las flechas del teclado (o los botones) y Espacio para recoger las gemas y abrir el cofre.';
-    if (!this.gameUnlocked) {
-      this.gameUnlocked = true;
-      this.currentXp = 300;
-    }
-    this.isGameExpanded = true;
-    this.codeInputRef?.nativeElement.blur();
   }
 
   private evalSimpleMath(expr: string, vars: Record<string, number>): number | null {
     let replaced = expr;
     for (const [key, val] of Object.entries(vars)) {
-      const regex = new RegExp(`\\b${key}\\b`, 'g');
+      const regex = new RegExp(`\b${key}\b`, 'g');
       replaced = replaced.replace(regex, String(val));
     }
-    // Solo permite dígitos, espacios, puntos, paréntesis y operadores aritméticos seguros
     if (!/^[0-9+\-*/().\s]+$/.test(replaced)) {
       return null;
     }
@@ -284,12 +270,13 @@ print(area)`;
   // --- CONTROLES DEL JUEGO 2D ---
   @HostListener('window:keydown', ['$event'])
   onKeyDown(event: KeyboardEvent): void {
-    if (event.code === 'Escape' && this.isGameExpanded) {
-      this.isGameExpanded = false;
+    if (event.code === 'Escape' && this.showHelpModal) {
+      this.closeHelpModal();
       return;
     }
-    if (!this.gameUnlocked || this.gameWon) return;
-    if (document.activeElement?.tagName === 'TEXTAREA') return;
+    if (!this.gameUnlocked || this.gameWon || this.showHelpModal) return;
+    const activeTag = document.activeElement?.tagName;
+    if (activeTag === 'INPUT' || activeTag === 'TEXTAREA') return;
 
     if (event.code === 'ArrowRight' || event.code === 'KeyD') {
       event.preventDefault();
@@ -364,18 +351,15 @@ print(area)`;
     this.player.x += this.player.vx;
     this.player.y += this.player.vy;
 
-    // Límites horizontales del canvas
     if (this.player.x < 10) this.player.x = 10;
     if (this.player.x > 520) this.player.x = 520;
 
-    // Colisión con suelo y puente activado
     if (this.player.y + this.player.height >= this.floorY) {
       this.player.y = this.floorY - this.player.height;
       this.player.vy = 0;
       this.player.onGround = true;
     }
 
-    // Recolectar gemas
     for (const gem of this.gems) {
       if (gem.collected) continue;
       const dx = this.player.x + this.player.width / 2 - gem.x;
@@ -385,7 +369,6 @@ print(area)`;
       }
     }
 
-    // Alcanzar el cofre
     if (this.player.x + this.player.width >= this.chestX) {
       this.gameWon = true;
       this.keys.left = false;
@@ -400,14 +383,12 @@ print(area)`;
     const W = 560;
     const H = 230;
 
-    // 1. Fondo mazmorra nocturna
     const bgGrad = ctx.createLinearGradient(0, 0, 0, H);
     bgGrad.addColorStop(0, '#091124');
     bgGrad.addColorStop(1, '#121d36');
     ctx.fillStyle = bgGrad;
     ctx.fillRect(0, 0, W, H);
 
-    // Estrellas / partículas de fondo
     ctx.fillStyle = 'rgba(0, 210, 255, 0.28)';
     for (let i = 0; i < 18; i++) {
       const sx = (i * 73) % W;
@@ -415,11 +396,9 @@ print(area)`;
       ctx.fillRect(sx, sy, 2, 2);
     }
 
-    // 2. Plataformas de piedra izquierda y derecha
     this.drawStonePlatform(ctx, 0, this.floorY, this.gapStartX, H - this.floorY);
     this.drawStonePlatform(ctx, this.gapStartX + this.gapWidth, this.floorY, W - (this.gapStartX + this.gapWidth), H - this.floorY);
 
-    // 3. Puente de energía (reacciona en vivo al código del estudiante)
     const builtWidth = (this.energyBarPercent / 100) * this.gapWidth;
     if (builtWidth > 0) {
       ctx.save();
@@ -428,7 +407,6 @@ print(area)`;
       ctx.shadowBlur = 14;
       ctx.fillRect(this.gapStartX, this.floorY, builtWidth, 12);
 
-      // Cuadrícula interna simbolizando el área 10x10
       ctx.strokeStyle = 'rgba(4, 18, 11, 0.45)';
       ctx.lineWidth = 1;
       for (let x = this.gapStartX; x < this.gapStartX + builtWidth; x += 26) {
@@ -436,14 +414,12 @@ print(area)`;
       }
       ctx.restore();
     } else {
-      // Silueta punteada de puente roto
       ctx.strokeStyle = 'rgba(239, 68, 68, 0.55)';
       ctx.setLineDash([6, 6]);
       ctx.strokeRect(this.gapStartX + 2, this.floorY + 1, this.gapWidth - 4, 10);
       ctx.setLineDash([]);
     }
 
-    // 4. Gemas flotantes
     for (const gem of this.gems) {
       if (gem.collected) continue;
       const floatY = gem.y + Math.sin(this.tick * 0.08 + gem.x) * 4;
@@ -461,10 +437,7 @@ print(area)`;
       ctx.restore();
     }
 
-    // 5. Cofre del tesoro
     this.drawChest(ctx, this.chestX, this.floorY - 34, this.gameWon);
-
-    // 6. Personaje Mago 2D
     this.drawMage(ctx, this.player.x, this.player.y, this.player.facingRight);
   }
 
@@ -490,16 +463,12 @@ print(area)`;
   }
 
   private drawMage(ctx: CanvasRenderingContext2D, x: number, y: number, facingRight: boolean): void {
-    // Túnica
     ctx.fillStyle = '#3b82f6';
     ctx.fillRect(x + 4, y + 16, 18, 20);
-    // Cabeza
     ctx.fillStyle = '#fed7aa';
     ctx.fillRect(x + 6, y + 6, 14, 11);
-    // Ojos
     ctx.fillStyle = '#0f172a';
     ctx.fillRect(facingRight ? x + 14 : x + 8, y + 10, 3, 3);
-    // Sombrero de mago
     ctx.fillStyle = '#7c3aed';
     ctx.beginPath();
     ctx.moveTo(x + 13, y - 8);
@@ -507,7 +476,6 @@ print(area)`;
     ctx.lineTo(x, y + 7);
     ctx.closePath();
     ctx.fill();
-    // Bastón mágico
     const staffX = facingRight ? x + 25 : x - 2;
     ctx.fillStyle = '#a16207';
     ctx.fillRect(staffX, y + 8, 3, 26);
@@ -516,11 +484,4 @@ print(area)`;
     ctx.arc(staffX + 1.5, y + 7, 4, 0, Math.PI * 2);
     ctx.fill();
   }
-
-  toggleFullscreen(): void {
-  this.isGameExpanded = !this.isGameExpanded;
-  if (this.isGameExpanded) {
-    this.codeInputRef?.nativeElement.blur();
-  }
-}
 }

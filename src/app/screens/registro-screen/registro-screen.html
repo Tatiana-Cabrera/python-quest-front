@@ -46,12 +46,26 @@
             type="text"
             class="pq-input has-icon"
             formControlName="username"
-            placeholder="Ej. MagoPython99"
+            placeholder="Ej. Mago_Python99"
             autocomplete="username"
+            maxlength="20"
+            (input)="onUsernameInput($event)"
           />
         </div>
+        <small class="field-hint">
+          Permitidos: letras (A-Z), números (0-9) y guion bajo (_). Sin espacios ni acentos (3-20 caracteres).
+        </small>
+        @if (usernameCharWarning) {
+          <span class="warn-msg">Se eliminó un carácter no permitido. Usa solo letras, números y "_".</span>
+        }
         @if (registroForm.get('username')?.invalid && registroForm.get('username')?.touched) {
-          <span class="error-msg">Mínimo 3 caracteres para tu nombre.</span>
+          @if (registroForm.get('username')?.hasError('required')) {
+            <span class="error-msg">Ingresa un nombre de aventurero.</span>
+          } @else if (registroForm.get('username')?.hasError('minlength')) {
+            <span class="error-msg">Mínimo 3 caracteres para tu nombre.</span>
+          } @else if (registroForm.get('username')?.hasError('pattern')) {
+            <span class="error-msg">Solo se permiten letras, números y guion bajo (_).</span>
+          }
         }
       </div>
 
@@ -62,15 +76,49 @@
           <span class="pq-input-icon">🔒</span>
           <input
             id="reg-password"
-            type="password"
-            class="pq-input has-icon"
+            [type]="showPassword ? 'text' : 'password'"
+            class="pq-input has-icon has-toggle"
             formControlName="password"
             placeholder="Mínimo 6 caracteres"
             autocomplete="new-password"
+            maxlength="24"
+            (input)="onPasswordInput($event, 'password')"
           />
+          <button
+            type="button"
+            class="password-toggle-btn"
+            (click)="togglePasswordVisibility('password')"
+            [attr.aria-label]="showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'"
+            [title]="showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'"
+          >
+            @if (showPassword) {
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/>
+                <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/>
+                <line x1="1" y1="1" x2="23" y2="23"/>
+              </svg>
+            } @else {
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                <circle cx="12" cy="12" r="3"/>
+              </svg>
+            }
+          </button>
         </div>
+        <small class="field-hint">
+          Permitidos: letras (A-Z), números (0-9) y símbolos (!&#64;#$%^&amp;*._-). Sin espacios (6-24 caracteres).
+        </small>
+        @if (passwordCharWarning) {
+          <span class="warn-msg">Se eliminó un carácter no permitido (no se permiten espacios ni acentos).</span>
+        }
         @if (registroForm.get('password')?.invalid && registroForm.get('password')?.touched) {
-          <span class="error-msg">La clave debe tener al menos 6 caracteres.</span>
+          @if (registroForm.get('password')?.hasError('required')) {
+            <span class="error-msg">Ingresa una clave de acceso.</span>
+          } @else if (registroForm.get('password')?.hasError('minlength')) {
+            <span class="error-msg">La clave debe tener al menos 6 caracteres.</span>
+          } @else if (registroForm.get('password')?.hasError('pattern')) {
+            <span class="error-msg">Contiene caracteres no permitidos.</span>
+          }
         }
       </div>
 
@@ -81,13 +129,38 @@
           <span class="pq-input-icon">🛡️</span>
           <input
             id="reg-confirm"
-            type="password"
-            class="pq-input has-icon"
+            [type]="showConfirmPassword ? 'text' : 'password'"
+            class="pq-input has-icon has-toggle"
             formControlName="confirmPassword"
             placeholder="Repite tu clave"
             autocomplete="new-password"
+            maxlength="24"
+            (input)="onPasswordInput($event, 'confirmPassword')"
           />
+          <button
+            type="button"
+            class="password-toggle-btn"
+            (click)="togglePasswordVisibility('confirm')"
+            [attr.aria-label]="showConfirmPassword ? 'Ocultar confirmación de contraseña' : 'Mostrar confirmación de contraseña'"
+            [title]="showConfirmPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'"
+          >
+            @if (showConfirmPassword) {
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/>
+                <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/>
+                <line x1="1" y1="1" x2="23" y2="23"/>
+              </svg>
+            } @else {
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                <circle cx="12" cy="12" r="3"/>
+              </svg>
+            }
+          </button>
         </div>
+        @if (confirmCharWarning) {
+          <span class="warn-msg">Se eliminó un carácter no permitido.</span>
+        }
         @if (registroForm.hasError('passwordMismatch') && registroForm.get('confirmPassword')?.touched) {
           <span class="error-msg">Las claves de acceso no coinciden.</span>
         }
@@ -95,7 +168,7 @@
 
       <!-- Botones -->
       <div class="auth-actions">
-        <button type="submit" class="pq-btn pq-btn--primary pq-btn--block" [disabled]="registroForm.invalid">
+        <button type="submit" class="pq-btn pq-btn--primary pq-btn--block">
           <span>✦</span> REGISTRAR PERSONAJE
         </button>
 
@@ -107,3 +180,31 @@
     </form>
   </section>
 </main>
+
+<!-- Modal de errores de registro -->
+@if (showErrorModal) {
+  <div class="modal-backdrop" (click)="closeErrorModal()" role="dialog" aria-modal="true" aria-labelledby="error-modal-title">
+    <section class="pq-panel modal-card error-modal-card" (click)="$event.stopPropagation()">
+      <header class="modal-header">
+        <h2 id="error-modal-title" class="pq-section-header error-title">⚠️ No se pudo completar el registro</h2>
+        <button type="button" class="close-btn" (click)="closeErrorModal()" aria-label="Cerrar ventana">✕</button>
+      </header>
+
+      <p class="modal-desc">
+        Corrige los siguientes detalles para crear tu personaje:
+      </p>
+
+      <ul class="error-list">
+        @for (err of modalErrors; track err) {
+          <li>{{ err }}</li>
+        }
+      </ul>
+
+      <footer class="modal-footer">
+        <button type="button" class="pq-btn pq-btn--primary" (click)="closeErrorModal()">
+          Entendido, corregir
+        </button>
+      </footer>
+    </section>
+  </div>
+}
