@@ -1,1 +1,33 @@
-<p>sintaxis-modal works!</p>
+<div class="modal-backdrop" (click)="onBackdropClick($event)" role="dialog" aria-modal="true" aria-labelledby="syntax-modal-title">
+  <section class="pq-panel pq-panel--neon-cyan modal-card">
+    <header class="modal-header">
+      <h2 id="syntax-modal-title" class="pq-section-header">💬 ¿Qué es la sintaxis?</h2>
+      <button type="button" class="close-btn" (click)="closeModal()" aria-label="Cerrar ventana">✕</button>
+    </header>
+
+    <p class="modal-text">
+      En programación, la <strong>sintaxis</strong> es el conjunto de reglas que indica cómo escribir y ordenar
+      las palabras, símbolos y espacios para que Python entienda exactamente qué quieres hacer.
+    </p>
+
+    <p class="modal-text">
+      Es como la <strong>ortografía y gramática</strong> del español: si olvidas un paréntesis, unas comillas dobles
+      o un signo <code>=</code>, Python no podrá ejecutar el hechizo y te avisará con un <code>SyntaxError</code>.
+    </p>
+
+    <div class="syntax-examples">
+      <div class="syntax-ex syntax-ex--ok">
+        <span>✓ Sintaxis correcta:</span>
+        <code>print("Hola, aventurero")</code>
+      </div>
+      <div class="syntax-ex syntax-ex--err">
+        <span>✕ Error de sintaxis (faltan paréntesis y comillas):</span>
+        <code>print Hola, aventurero</code>
+      </div>
+    </div>
+
+    <footer class="modal-footer">
+      <button type="button" class="pq-btn pq-btn--primary" (click)="closeModal()">¡Entendido!</button>
+    </footer>
+  </section>
+</div>

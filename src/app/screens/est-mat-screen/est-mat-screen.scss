@@ -257,10 +257,24 @@
 }
 
 .mini-editor {
-  min-height: 60px;
-  margin-bottom: 0.75rem;
+  min-height: 0;
+  padding: 0.65rem 0.9rem;
+  font-size: 0.85rem;
+  line-height: 1.5;
+  margin-bottom: 0.6rem;
 }
 
+/* Consola compacta: el prompt y el resultado van en una sola fila */
 .mini-console {
-  min-height: 60px;
+  min-height: 0;
+  padding: 0.45rem 0.85rem;
+  font-size: 0.85rem;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.2rem 0.75rem;
+
+  .pq-console__success {
+    margin-top: 0;
+  }
 }

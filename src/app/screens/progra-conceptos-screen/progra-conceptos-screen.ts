@@ -1,5 +1,17 @@
-import { Component, HostListener } from '@angular/core';
+import {
+  ChangeDetectorRef,
+  Component,
+  ElementRef,
+  OnDestroy,
+  OnInit,
+  PLATFORM_ID,
+  inject
+} from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
 import { RouterLink } from '@angular/router';
+import { SintaxisModal } from '../../modals/sintaxis-modal/sintaxis-modal';
+import { ComentariosModal } from '../../modals/comentarios-modal/comentarios-modal';
+import { DiccionarioModal } from '../../modals/diccionario-modal/diccionario-modal';
 
 interface QuizOption {
   label: string;
@@ -24,20 +36,23 @@ interface PythonConcept {
   quiz: ConceptQuiz;
 }
 
-interface BilingualTerm {
-  keyword: string;
-  spanish: string;
-  usage: string;
-}
-
 @Component({
   selector: 'app-progra-conceptos-screen',
-  imports: [RouterLink],
+  imports: [RouterLink, SintaxisModal, ComentariosModal, DiccionarioModal],
   templateUrl: './progra-conceptos-screen.html',
   styleUrl: './progra-conceptos-screen.scss'
 })
-export class PrograConceptosScreen {
+export class PrograConceptosScreen implements OnInit, OnDestroy {
+  private platformId = inject(PLATFORM_ID);
+  private elRef = inject(ElementRef<HTMLElement>);
+  private cdr = inject(ChangeDetectorRef);
+
+  // Modales independientes que se insertan en la plantilla
   showSyntaxModal = false;
+  showCommentsModal = false;
+  showDictionaryModal = false;
+
+  isAtBottomHalf = false;
 
   concepts: PythonConcept[] = [
     {
@@ -162,20 +177,29 @@ export class PrograConceptosScreen {
     }
   ];
 
-  bilingualGlossary: BilingualTerm[] = [
-    { keyword: 'print("...")', spanish: 'Imprimir / Mostrar', usage: 'Muestra resultados en la consola usando comillas dobles para texto.' },
-    { keyword: 'def', spanish: 'Definir', usage: 'Crea una función nueva con tu fórmula.' },
-    { keyword: 'return', spanish: 'Devolver / Retornar', usage: 'Entrega el resultado final de una función.' },
-    { keyword: 'if / else', spanish: 'Si / Si no', usage: 'Toma decisiones según una condición.' },
-    { keyword: 'for / while', spanish: 'Para / Mientras', usage: 'Repite una instrucción varias veces (bucles).' },
-    { keyword: '#', spanish: 'Comentario', usage: 'Escribe notas en español que Python ignora al ejecutar.' }
-  ];
+  private readonly handleScroll = (): void => {
+    const el = this.getScrollContainer();
+    if (!el) return;
 
-  @HostListener('document:keydown.escape')
-  onEscapeKey(): void {
-    if (this.showSyntaxModal) {
-      this.showSyntaxModal = false;
+    const maxScroll = el.scrollHeight - el.clientHeight;
+    const nextState = maxScroll > 0 && el.scrollTop >= maxScroll / 2;
+
+    if (this.isAtBottomHalf !== nextState) {
+      this.isAtBottomHalf = nextState;
+      this.cdr.markForCheck();
     }
+  };
+
+  ngOnInit(): void {
+    if (!isPlatformBrowser(this.platformId)) return;
+    document.addEventListener('scroll', this.handleScroll, true);
+    window.addEventListener('resize', this.handleScroll);
+  }
+
+  ngOnDestroy(): void {
+    if (!isPlatformBrowser(this.platformId)) return;
+    document.removeEventListener('scroll', this.handleScroll, true);
+    window.removeEventListener('resize', this.handleScroll);
   }
 
   getCodeLines(code: string): string[] {
@@ -184,5 +208,47 @@ export class PrograConceptosScreen {
 
   selectQuizOption(concept: PythonConcept, index: number): void {
     concept.quiz.selectedIndex = index;
+  }
+
+  private getScrollContainer(): HTMLElement | null {
+    if (!isPlatformBrowser(this.platformId)) return null;
+
+    const inner = this.elRef.nativeElement.querySelector('.study-container') as HTMLElement | null;
+    if (inner && this.isScrollable(inner)) {
+      return inner;
+    }
+
+    let current: HTMLElement | null = this.elRef.nativeElement;
+    while (current && current !== document.body && current !== document.documentElement) {
+      if (this.isScrollable(current)) {
+        return current;
+      }
+      current = current.parentElement;
+    }
+
+    return (document.scrollingElement as HTMLElement) || document.documentElement;
+  }
+
+  private isScrollable(el: HTMLElement): boolean {
+    const overflowY = window.getComputedStyle(el).overflowY;
+    return /(auto|scroll|overlay)/.test(overflowY) && el.scrollHeight > el.clientHeight + 1;
+  }
+
+  toggleScroll(): void {
+    const el = this.getScrollContainer();
+    if (!el) return;
+
+    const targetTop = this.isAtBottomHalf ? 0 : el.scrollHeight;
+    el.scrollTo({
+      top: targetTop,
+      behavior: 'smooth'
+    });
+
+    if (el === document.documentElement || el === document.body) {
+      window.scrollTo({
+        top: targetTop,
+        behavior: 'smooth'
+      });
+    }
   }
 }

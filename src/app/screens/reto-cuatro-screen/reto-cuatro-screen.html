@@ -1,0 +1,320 @@
+<div class="arena-container">
+
+  <!-- 1. BARRA SUPERIOR (HUD) -->
+  <header class="pq-topbar">
+    <div class="header-left">
+      <a routerLink="/menu" class="pq-btn pq-btn--secondary btn-sm">← Regresar al mapa</a>
+      <div class="pq-title-brand">
+        <span aria-hidden="true">⚔️</span>
+        <span>PYTHON QUEST</span>
+      </div>
+    </div>
+
+    <div class="pq-topbar__stats">
+      <span class="player-tag">🧙‍♂️ PLAYER: <strong>Aventurero</strong></span>
+      <span class="pq-badge pq-badge--level">LVL {{ levelLabel }}</span>
+
+      <div class="xp-inline">
+        <span class="xp-label">XP {{ xpInLevel }} / {{ maxXp }}</span>
+        <div class="pq-progress">
+          <div class="pq-progress__fill" [style.width.%]="xpPercent"></div>
+        </div>
+      </div>
+
+      <a routerLink="/login" class="pq-btn pq-btn--danger">Salir</a>
+    </div>
+  </header>
+
+  <!-- 2. LAYOUT PRINCIPAL DE LA ARENA (2 COLUMNAS) -->
+  <main class="pq-arena-grid pq-arena-grid--two-cols">
+
+    <!-- COLUMNA IZQUIERDA: MISIÓN, RECOMPENSA, BOTÓN DE AYUDA Y COMPAÑERO -->
+    <aside class="pq-panel pq-panel--neon-cyan mission-panel">
+      <div>
+        <div class="mission-title-row">
+          <h1 class="pq-section-header emerald">🗺️ MISIÓN 4</h1>
+          <span class="pq-badge pq-badge--mission">Nivel 4</span>
+        </div>
+        <h2 class="mission-name">El Cofre Cúbico (Volumen 3D)</h2>
+
+        <!-- Pergamino de instrucciones -->
+        <div class="pq-mission-scroll">
+          <p><strong>¡El cofre está sellado!</strong></p>
+          <p class="mt-sm">
+            Para empezar a abrirlo necesitas calcular su capacidad: un prisma de
+            <span class="highlight">largo = 4</span>, <span class="highlight">ancho = 3</span> y <span class="highlight">alto = 5</span>.
+          </p>
+          <ol class="steps-list">
+            <li>La función <span class="code-inline">volumen_prisma(largo, ancho, alto)</span> ya está definida.</li>
+            <li>Completa lo que devuelve la función en la línea 3 (<span class="code-inline">return ...</span>).</li>
+            <li>Cuando la función funcione, lee el pergamino del cofre y abre sus 4 sellos eligiendo la respuesta correcta.</li>
+          </ol>
+        </div>
+
+        <!-- Recompensa -->
+        <div class="reward-panel">
+          <div>
+            <span class="reward-tag">RECOMPENSA:</span>
+            <div class="pq-xp-text">+300 XP</div>
+          </div>
+          <div class="badge-preview">
+            <span class="badge-icon" aria-hidden="true">🧩</span>
+            <span>Insignia: <strong>Arquitecto de Funciones</strong></span>
+          </div>
+        </div>
+
+        <!-- Disparador del Modal de Ayuda -->
+        <div class="hints-trigger-box">
+          <button type="button" class="help-modal-trigger" (click)="openHelpModal()">
+            <span aria-hidden="true">💡</span>
+            <span>¿Necesitas ayuda? Ver pistas</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Compañero de aventura -->
+      <div class="companion-mini">
+        <span class="companion-mini__icon" aria-hidden="true">🤖</span>
+        <p>{{ companionTip }}</p>
+      </div>
+    </aside>
+
+    <!-- COLUMNA DERECHA: VIDEOJUEGO 2D + EDITOR DE CÓDIGO + CONSOLA -->
+    <section class="arena-right">
+
+      <!-- FILA SUPERIOR: CANVAS 2D Y TERMINAL DE CÓDIGO -->
+      <div class="top-workspace">
+
+        <!-- VIEWPORT DEL VIDEOJUEGO 2D (sin botón de expandir) -->
+        <div class="pq-panel pq-panel--neon-cyan game-panel">
+          <div class="game-hud">
+            <span class="game-hud__label">
+              ⚡ ENERGÍA DEL COFRE: <strong>{{ energyValue }} / 100</strong>
+            </span>
+
+            <span class="pq-badge" [class.pq-badge--mission]="gameUnlocked" [class.pq-badge--info]="!gameUnlocked">
+              {{ gameWon ? '🏆 ¡COFRE ABIERTO!' : (gameLost ? '💥 ¡DERROTADO!' : (gameUnlocked ? '🎮 MODO JUGABLE ACTIVO' : '🔧 MECÁNICA ROTA')) }}
+            </span>
+          </div>
+
+          <!-- Barra de energía del puente -->
+          <div class="pq-progress energy-bar">
+            <div
+              class="pq-progress__fill"
+              [class.bar-error]="energyValue > 0 && energyValue < 100"
+              [style.width.%]="energyBarPercent"
+            ></div>
+          </div>
+
+          <!-- Lienzo 2D interactivo -->
+          <div class="canvas-wrapper">
+            <canvas #gameCanvas width="560" height="230" aria-label="Juego 2D: abre los cuatro sellos del cofre eligiendo la respuesta correcta del pergamino" (pointerdown)="onCanvasPointer($event)"></canvas>
+
+            @if (gameWon && victory) {
+              <div class="victory-overlay">
+                <h3>🏆 ¡MISIÓN COMPLETADA!</h3>
+                <p>
+                  Completaste la función del cofre con Python
+                  @if (victory.firstCompletion) {
+                    (+{{ victory.xpGained }} XP)
+                  }
+                  y {{ gameSummary }}.
+                </p>
+                <div class="victory-stars" role="img" [attr.aria-label]="victory.stars + ' de 3 estrellas'">
+                  @for (s of [1, 2, 3]; track s) {
+                    <span class="star" [class.filled]="s <= victory.stars">★</span>
+                  }
+                </div>
+                <small class="victory-criteria">★ Misión completada · ★ Sin errores en los sellos · ★ Máximo 1 intento fallido</small>
+                @if (unlockedMissionTitle) {
+                  <p class="victory-unlock">🔓 ¡Misión desbloqueada: {{ unlockedMissionTitle }}!</p>
+                } @else if (!victory.firstCompletion) {
+                  <p class="victory-unlock">Ya habías completado esta misión: no suma XP extra.</p>
+                }
+                <div class="victory-actions">
+                  <button type="button" class="pq-btn pq-btn--secondary" (click)="restartGame()">
+                    ↻ Volver a jugar
+                  </button>
+                  <a [routerLink]="nextRoute" class="pq-btn pq-btn--primary">
+                    {{ nextLabel }}
+                  </a>
+                </div>
+              </div>
+            }
+          </div>
+
+          <!-- Controles del juego -->
+          <div class="game-controls-bar">
+            @if (gameUnlocked) {
+              <span class="controls-hint">Elige con <strong>← →</strong> y confirma con <strong>Espacio</strong> (o toca la opción)</span>
+              <div class="touch-controls">
+                <button
+                  type="button"
+                  class="ctrl-btn"
+                  (pointerdown)="press('left', true)" (pointerup)="press('left', false)"
+                  (pointerleave)="press('left', false)" (pointercancel)="press('left', false)"
+                  aria-label="Opción anterior"
+                >◀</button>
+                <button
+                  type="button"
+                  class="ctrl-btn"
+                  (pointerdown)="press('action', true)" (pointerup)="press('action', false)"
+                  (pointerleave)="press('action', false)" (pointercancel)="press('action', false)"
+                  aria-label="Confirmar la opción"
+                >✓ Confirmar</button>
+                <button
+                  type="button"
+                  class="ctrl-btn"
+                  (pointerdown)="press('right', true)" (pointerup)="press('right', false)"
+                  (pointerleave)="press('right', false)" (pointercancel)="press('right', false)"
+                  aria-label="Opción siguiente"
+                >▶</button>
+              </div>
+            } @else {
+              <span class="controls-hint locked-hint">
+                🔒 Repara la función Python para leer el pergamino de sellado del cofre.
+              </span>
+            }
+          </div>
+        </div>
+
+        <!-- TERMINAL DE HECHIZOS (EDITOR CON ZONA EDITABLE BLOQUEADA) -->
+        <div class="pq-panel pq-panel--neon-emerald editor-panel">
+          <div class="editor-header">
+            <h2 class="pq-section-header">🔮 TERMINAL DE HECHIZOS (PYTHON)</h2>
+            <button type="button" class="reset-code-btn" (click)="resetCode()">↺ Reiniciar</button>
+          </div>
+
+          <!-- Teclado asistido HCI (inserta bloques en la zona editable) -->
+          <div class="snippet-bar" aria-label="Teclado asistido de Python">
+            <span class="snippet-label">Insertar bloque:</span>
+            @for (chip of codeSnippets; track chip.label) {
+              <button type="button" class="snippet-chip" (click)="insertSnippet(chip.value)">
+                {{ chip.label }}
+              </button>
+            }
+          </div>
+
+          <!-- Editor estructurado: solo la línea 3 es editable -->
+          <div class="pq-code-editor structured-editor" (click)="focusCodeInput()">
+            <div class="code-line code-line--readonly">
+              <span class="line-num" aria-hidden="true">1</span>
+              <span class="code-comment"># Abre el cofre: largo 4, ancho 3, alto 5</span>
+            </div>
+            <div class="code-line code-line--readonly">
+              <span class="line-num" aria-hidden="true">2</span>
+              <span><span class="code-fn">def</span> <span class="code-var">volumen_prisma</span>(<span class="code-var">largo</span>, <span class="code-var">ancho</span>, <span class="code-var">alto</span>):</span>
+            </div>
+            <div class="code-line code-line--editable">
+              <span class="line-num" aria-hidden="true">3</span>
+              <span class="editable-prefix">&nbsp;&nbsp;&nbsp;&nbsp;<span class="code-fn">return</span>&nbsp;</span>
+              <input
+                #codeInput
+                type="text"
+                class="editable-code-input"
+                [(ngModel)]="areaExpression"
+                (keydown.enter)="runCode()"
+                placeholder="escribe o inserta aquí..."
+                spellcheck="false"
+                autocomplete="off"
+                autocapitalize="off"
+                aria-label="Zona editable para lo que devuelve la función"
+              />
+            </div>
+            <div class="code-line code-line--readonly">
+              <span class="line-num" aria-hidden="true">4</span>
+              <span><span class="code-fn">print</span>(<span class="code-var">volumen_prisma</span>(<span class="code-num">4</span>, <span class="code-num">3</span>, <span class="code-num">5</span>))</span>
+            </div>
+          </div>
+
+          <small class="editor-lock-note">
+            🔒 Solo puedes insertar código en la línea 3 (después de <code>return</code>).
+          </small>
+        </div>
+      </div>
+
+      <!-- BOTÓN PRINCIPAL DE EJECUCIÓN -->
+      <button type="button" class="pq-btn pq-btn--primary pq-btn--block run-btn" (click)="runCode()">
+        ⚡ ¡LANZAR HECHIZO! (EJECUTAR CÓDIGO)
+      </button>
+
+      <!-- CONSOLA DE SALIDA + SEMÁFORO MULTIMODAL -->
+      <section class="pq-panel console-panel" aria-live="polite">
+        <div class="console-main">
+          <h3 class="pq-section-header">_&gt; SALIDA DE CONSOLA / RESULTADO</h3>
+          <div class="pq-console">
+            <div class="pq-console__prompt">&gt; {{ consoleOutput }}</div>
+            @if (feedbackMessage) {
+              <div
+                class="console-feedback"
+                [class.is-success]="compileStatus === 'success'"
+                [class.is-error]="compileStatus === 'error'"
+              >
+                {{ feedbackMessage }}
+              </div>
+            }
+          </div>
+        </div>
+
+        <div class="status-box">
+          <span class="status-box__label">ESTADO DEL CÓDIGO</span>
+          <div class="pq-status-trio">
+            <div class="pq-status-trio__item ok" [class.active]="compileStatus === 'success'" title="Correcto">✓</div>
+            <div class="pq-status-trio__item skull" [class.active]="compileStatus === 'idle'" title="Esperando">💀</div>
+            <div class="pq-status-trio__item err" [class.active]="compileStatus === 'error'" title="Error">✕</div>
+          </div>
+        </div>
+      </section>
+
+    </section>
+  </main>
+</div>
+
+<!-- MODAL EXPANDIBLE DE AYUDA (PISTAS PROGRESIVAS) -->
+@if (showHelpModal) {
+  <div class="modal-backdrop" (click)="closeHelpModal()" role="dialog" aria-modal="true" aria-labelledby="help-modal-title">
+    <section class="pq-panel pq-panel--neon-cyan modal-card" (click)="$event.stopPropagation()">
+      <header class="modal-header">
+        <h2 id="help-modal-title" class="pq-section-header gold">💡 ¿Necesitas ayuda?</h2>
+        <button type="button" class="close-btn" (click)="closeHelpModal()" aria-label="Cerrar ventana de ayuda">✕</button>
+      </header>
+
+      <p class="modal-intro">
+        Selecciona una pista progresiva sin penalización de puntos para resolver la Misión 4:
+      </p>
+
+      <div class="modal-hints-buttons">
+        <button type="button" class="hint-btn" [class.active]="activeHint === 1" (click)="toggleHint(1)">
+          Pista 1: Fórmula
+        </button>
+        <button type="button" class="hint-btn" [class.active]="activeHint === 2" (click)="toggleHint(2)">
+          Pista 2: Sintaxis
+        </button>
+        <button type="button" class="hint-btn" [class.active]="activeHint === 3" (click)="toggleHint(3)">
+          Pista 3: Ejemplo
+        </button>
+      </div>
+
+      @if (activeHint > 0) {
+        <div class="hint-box" role="status">
+          @if (activeHint === 1) {
+            <p>El volumen de un prisma rectangular es <strong>largo × ancho × alto</strong> (4 × 3 × 5 = 60).</p>
+          } @else if (activeHint === 2) {
+            <p>Una función entrega su resultado con <code>return</code>. Escribe la multiplicación después de return: <code>return largo * ancho * alto</code>.</p>
+          } @else if (activeHint === 3) {
+            <pre class="hint-code">def volumen_prisma(largo, ancho, alto):&#10;    return largo * ancho * alto&#10;&#10;print(volumen_prisma(4, 3, 5))</pre>
+          }
+        </div>
+      }
+
+      <footer class="modal-footer">
+        <a routerLink="/matematicas" class="pq-btn pq-btn--secondary" (click)="closeHelpModal()">
+          📐 Ver fórmulas ↗
+        </a>
+        <button type="button" class="pq-btn pq-btn--primary" (click)="closeHelpModal()">
+          Volver al reto
+        </button>
+      </footer>
+    </section>
+  </div>
+}

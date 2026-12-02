@@ -212,6 +212,6 @@ print(volumen)`;
   }
 
   get pythonSnippetLines(): string[] {
-    return this.pythonSnippet.split('');
+    return this.pythonSnippet.split('\n');
   }
 }

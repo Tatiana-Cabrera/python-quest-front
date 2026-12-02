@@ -1,0 +1,319 @@
+<div class="arena-container">
+
+  <!-- 1. BARRA SUPERIOR (HUD) -->
+  <header class="pq-topbar">
+    <div class="header-left">
+      <a routerLink="/menu" class="pq-btn pq-btn--secondary btn-sm">← Regresar al mapa</a>
+      <div class="pq-title-brand">
+        <span aria-hidden="true">⚔️</span>
+        <span>PYTHON QUEST</span>
+      </div>
+    </div>
+
+    <div class="pq-topbar__stats">
+      <span class="player-tag">🧙‍♂️ PLAYER: <strong>Aventurero</strong></span>
+      <span class="pq-badge pq-badge--level">LVL {{ levelLabel }}</span>
+
+      <div class="xp-inline">
+        <span class="xp-label">XP {{ xpInLevel }} / {{ maxXp }}</span>
+        <div class="pq-progress">
+          <div class="pq-progress__fill" [style.width.%]="xpPercent"></div>
+        </div>
+      </div>
+
+      <a routerLink="/login" class="pq-btn pq-btn--danger">Salir</a>
+    </div>
+  </header>
+
+  <!-- 2. LAYOUT PRINCIPAL DE LA ARENA (2 COLUMNAS) -->
+  <main class="pq-arena-grid pq-arena-grid--two-cols">
+
+    <!-- COLUMNA IZQUIERDA: MISIÓN, RECOMPENSA, BOTÓN DE AYUDA Y COMPAÑERO -->
+    <aside class="pq-panel pq-panel--neon-cyan mission-panel">
+      <div>
+        <div class="mission-title-row">
+          <h1 class="pq-section-header emerald">🗺️ MISIÓN 2</h1>
+          <span class="pq-badge pq-badge--mission">Nivel 2</span>
+        </div>
+        <h2 class="mission-name">El Escudo Triangular (Área 2D)</h2>
+
+        <!-- Pergamino de instrucciones -->
+        <div class="pq-mission-scroll">
+          <p><strong>¡Un enemigo ataca y tu escudo está roto!</strong></p>
+          <p class="mt-sm">
+            Para defenderte necesitas crear un escudo triangular de
+            <span class="highlight">base = 12</span> y <span class="highlight">altura = 8</span>.
+          </p>
+          <ol class="steps-list">
+            <li>Usa las variables <span class="code-inline">base = 12</span> y <span class="code-inline">altura = 8</span> (ya definidas).</li>
+            <li>Calcula el área del triángulo en la línea 4 (<span class="code-inline">area = ...</span>). Recuerda: es la mitad de un rectángulo.</li>
+            <li>Con el escudo listo, sobrevive a los 8 ataques del enemigo: mantén <span class="code-inline">ESPACIO</span> para levantarlo en el momento justo.</li>
+          </ol>
+        </div>
+
+        <!-- Recompensa -->
+        <div class="reward-panel">
+          <div>
+            <span class="reward-tag">RECOMPENSA:</span>
+            <div class="pq-xp-text">+200 XP</div>
+          </div>
+          <div class="badge-preview">
+            <span class="badge-icon" aria-hidden="true">🛡️</span>
+            <span>Insignia: <strong>Guardián de Operadores</strong></span>
+          </div>
+        </div>
+
+        <!-- Disparador del Modal de Ayuda -->
+        <div class="hints-trigger-box">
+          <button type="button" class="help-modal-trigger" (click)="openHelpModal()">
+            <span aria-hidden="true">💡</span>
+            <span>¿Necesitas ayuda? Ver pistas</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Compañero de aventura -->
+      <div class="companion-mini">
+        <span class="companion-mini__icon" aria-hidden="true">🤖</span>
+        <p>{{ companionTip }}</p>
+      </div>
+    </aside>
+
+    <!-- COLUMNA DERECHA: VIDEOJUEGO 2D + EDITOR DE CÓDIGO + CONSOLA -->
+    <section class="arena-right">
+
+      <!-- FILA SUPERIOR: CANVAS 2D Y TERMINAL DE CÓDIGO -->
+      <div class="top-workspace">
+
+        <!-- VIEWPORT DEL VIDEOJUEGO 2D (sin botón de expandir) -->
+        <div class="pq-panel pq-panel--neon-cyan game-panel">
+          <div class="game-hud">
+            <span class="game-hud__label">
+              ⚡ ENERGÍA DEL ESCUDO: <strong>{{ energyValue }} / 100</strong>
+            </span>
+
+            <span class="pq-badge" [class.pq-badge--mission]="gameUnlocked" [class.pq-badge--info]="!gameUnlocked">
+              {{ gameWon ? '🏆 ¡ENEMIGO DERROTADO!' : (gameLost ? '💥 ¡DERROTADO!' : (gameUnlocked ? '🎮 MODO JUGABLE ACTIVO' : '🔧 MECÁNICA ROTA')) }}
+            </span>
+          </div>
+
+          <!-- Barra de energía del puente -->
+          <div class="pq-progress energy-bar">
+            <div
+              class="pq-progress__fill"
+              [class.bar-error]="energyValue > 0 && energyValue < 100"
+              [style.width.%]="energyBarPercent"
+            ></div>
+          </div>
+
+          <!-- Lienzo 2D interactivo -->
+          <div class="canvas-wrapper">
+            <canvas #gameCanvas width="560" height="230" aria-label="Videojuego 2D: levanta el escudo para bloquear las bolas de fuego del enemigo" (pointerdown)="onCanvasPointer($event)"></canvas>
+
+            @if (gameWon && victory) {
+              <div class="victory-overlay">
+                <h3>🏆 ¡MISIÓN COMPLETADA!</h3>
+                <p>
+                  Creaste tu escudo con Python
+                  @if (victory.firstCompletion) {
+                    (+{{ victory.xpGained }} XP)
+                  }
+                  y {{ gameSummary }}.
+                </p>
+                <div class="victory-stars" role="img" [attr.aria-label]="victory.stars + ' de 3 estrellas'">
+                  @for (s of [1, 2, 3]; track s) {
+                    <span class="star" [class.filled]="s <= victory.stars">★</span>
+                  }
+                </div>
+                <small class="victory-criteria">★ Misión completada · ★ Sin recibir golpes · ★ Máximo 1 intento fallido</small>
+                @if (unlockedMissionTitle) {
+                  <p class="victory-unlock">🔓 ¡Misión desbloqueada: {{ unlockedMissionTitle }}!</p>
+                } @else if (!victory.firstCompletion) {
+                  <p class="victory-unlock">Ya habías completado esta misión: no suma XP extra.</p>
+                }
+                <div class="victory-actions">
+                  <button type="button" class="pq-btn pq-btn--secondary" (click)="restartGame()">
+                    ↻ Volver a jugar
+                  </button>
+                  <a [routerLink]="nextRoute" class="pq-btn pq-btn--primary">
+                    {{ nextLabel }}
+                  </a>
+                </div>
+              </div>
+            }
+            @if (gameLost) {
+              <div class="victory-overlay defeat-overlay">
+                <h3>💥 ¡TE DERROTARON!</h3>
+                <p>El enemigo rompió tu defensa. Levanta el escudo justo cuando la bola de fuego esté por llegar.</p>
+                <div class="victory-actions">
+                  <button type="button" class="pq-btn pq-btn--primary" (click)="restartGame()">↻ Reintentar</button>
+                </div>
+              </div>
+            }
+          </div>
+
+          <!-- Controles del juego -->
+          <div class="game-controls-bar">
+            @if (gameUnlocked) {
+              <span class="controls-hint">Mantén <strong>Espacio</strong> para levantar el escudo (¡no lo uses de más, se sobrecalienta!)</span>
+              <div class="touch-controls">
+                <button
+                  type="button"
+                  class="ctrl-btn"
+                  (pointerdown)="press('action', true)" (pointerup)="press('action', false)"
+                  (pointerleave)="press('action', false)" (pointercancel)="press('action', false)"
+                  aria-label="Levantar el escudo, mantener presionado"
+                >🛡️ Escudo (mantén)</button>
+              </div>
+            } @else {
+              <span class="controls-hint locked-hint">
+                🔒 Repara el código Python para crear el escudo y defenderte del enemigo.
+              </span>
+            }
+          </div>
+        </div>
+
+        <!-- TERMINAL DE HECHIZOS (EDITOR CON ZONA EDITABLE BLOQUEADA) -->
+        <div class="pq-panel pq-panel--neon-emerald editor-panel">
+          <div class="editor-header">
+            <h2 class="pq-section-header">🔮 TERMINAL DE HECHIZOS (PYTHON)</h2>
+            <button type="button" class="reset-code-btn" (click)="resetCode()">↺ Reiniciar</button>
+          </div>
+
+          <!-- Teclado asistido HCI (inserta bloques en la zona editable) -->
+          <div class="snippet-bar" aria-label="Teclado asistido de Python">
+            <span class="snippet-label">Insertar bloque:</span>
+            @for (chip of codeSnippets; track chip.label) {
+              <button type="button" class="snippet-chip" (click)="insertSnippet(chip.value)">
+                {{ chip.label }}
+              </button>
+            }
+          </div>
+
+          <!-- Editor estructurado: solo la línea 4 es editable -->
+          <div class="pq-code-editor structured-editor" (click)="focusCodeInput()">
+            <div class="code-line code-line--readonly">
+              <span class="line-num" aria-hidden="true">1</span>
+              <span class="code-comment"># Repara el escudo triangular (base 12, altura 8)</span>
+            </div>
+            <div class="code-line code-line--readonly">
+              <span class="line-num" aria-hidden="true">2</span>
+              <span><span class="code-var">base</span> = <span class="code-num">12</span></span>
+            </div>
+            <div class="code-line code-line--readonly">
+              <span class="line-num" aria-hidden="true">3</span>
+              <span><span class="code-var">altura</span> = <span class="code-num">8</span></span>
+            </div>
+            <div class="code-line code-line--editable">
+              <span class="line-num" aria-hidden="true">4</span>
+              <span class="editable-prefix"><span class="code-var">area</span> = </span>
+              <input
+                #codeInput
+                type="text"
+                class="editable-code-input"
+                [(ngModel)]="areaExpression"
+                (keydown.enter)="runCode()"
+                placeholder="escribe o inserta aquí..."
+                spellcheck="false"
+                autocomplete="off"
+                autocapitalize="off"
+                aria-label="Zona editable para calcular la variable area"
+              />
+            </div>
+            <div class="code-line code-line--readonly">
+              <span class="line-num" aria-hidden="true">5</span>
+              <span><span class="code-fn">print</span>(<span class="code-var">area</span>)</span>
+            </div>
+          </div>
+
+          <small class="editor-lock-note">
+            🔒 Solo puedes insertar código en la línea 4 (después de <code>area =</code>).
+          </small>
+        </div>
+      </div>
+
+      <!-- BOTÓN PRINCIPAL DE EJECUCIÓN -->
+      <button type="button" class="pq-btn pq-btn--primary pq-btn--block run-btn" (click)="runCode()">
+        ⚡ ¡LANZAR HECHIZO! (EJECUTAR CÓDIGO)
+      </button>
+
+      <!-- CONSOLA DE SALIDA + SEMÁFORO MULTIMODAL -->
+      <section class="pq-panel console-panel" aria-live="polite">
+        <div class="console-main">
+          <h3 class="pq-section-header">_&gt; SALIDA DE CONSOLA / RESULTADO</h3>
+          <div class="pq-console">
+            <div class="pq-console__prompt">&gt; {{ consoleOutput }}</div>
+            @if (feedbackMessage) {
+              <div
+                class="console-feedback"
+                [class.is-success]="compileStatus === 'success'"
+                [class.is-error]="compileStatus === 'error'"
+              >
+                {{ feedbackMessage }}
+              </div>
+            }
+          </div>
+        </div>
+
+        <div class="status-box">
+          <span class="status-box__label">ESTADO DEL CÓDIGO</span>
+          <div class="pq-status-trio">
+            <div class="pq-status-trio__item ok" [class.active]="compileStatus === 'success'" title="Correcto">✓</div>
+            <div class="pq-status-trio__item skull" [class.active]="compileStatus === 'idle'" title="Esperando">💀</div>
+            <div class="pq-status-trio__item err" [class.active]="compileStatus === 'error'" title="Error">✕</div>
+          </div>
+        </div>
+      </section>
+
+    </section>
+  </main>
+</div>
+
+<!-- MODAL EXPANDIBLE DE AYUDA (PISTAS PROGRESIVAS) -->
+@if (showHelpModal) {
+  <div class="modal-backdrop" (click)="closeHelpModal()" role="dialog" aria-modal="true" aria-labelledby="help-modal-title">
+    <section class="pq-panel pq-panel--neon-cyan modal-card" (click)="$event.stopPropagation()">
+      <header class="modal-header">
+        <h2 id="help-modal-title" class="pq-section-header gold">💡 ¿Necesitas ayuda?</h2>
+        <button type="button" class="close-btn" (click)="closeHelpModal()" aria-label="Cerrar ventana de ayuda">✕</button>
+      </header>
+
+      <p class="modal-intro">
+        Selecciona una pista progresiva sin penalización de puntos para resolver la Misión 2:
+      </p>
+
+      <div class="modal-hints-buttons">
+        <button type="button" class="hint-btn" [class.active]="activeHint === 1" (click)="toggleHint(1)">
+          Pista 1: Fórmula
+        </button>
+        <button type="button" class="hint-btn" [class.active]="activeHint === 2" (click)="toggleHint(2)">
+          Pista 2: Sintaxis
+        </button>
+        <button type="button" class="hint-btn" [class.active]="activeHint === 3" (click)="toggleHint(3)">
+          Pista 3: Ejemplo
+        </button>
+      </div>
+
+      @if (activeHint > 0) {
+        <div class="hint-box" role="status">
+          @if (activeHint === 1) {
+            <p>El área de un triángulo es la mitad del área de un rectángulo con la misma base y altura: <strong>(base × altura) ÷ 2</strong> (12 × 8 ÷ 2 = 48).</p>
+          } @else if (activeHint === 2) {
+            <p>En Python, la multiplicación es <code>*</code> y la división es <code>/</code>. Los paréntesis agrupan la operación: <code>(base * altura) / 2</code>.</p>
+          } @else if (activeHint === 3) {
+            <pre class="hint-code">base = 12&#10;altura = 8&#10;area = (base * altura) / 2&#10;print(area)</pre>
+          }
+        </div>
+      }
+
+      <footer class="modal-footer">
+        <a routerLink="/matematicas" class="pq-btn pq-btn--secondary" (click)="closeHelpModal()">
+          📐 Ver fórmulas ↗
+        </a>
+        <button type="button" class="pq-btn pq-btn--primary" (click)="closeHelpModal()">
+          Volver al reto
+        </button>
+      </footer>
+    </section>
+  </div>
+}

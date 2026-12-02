@@ -35,7 +35,7 @@
     <div class="stats-grid">
       <div class="stat-box">
         <span class="stat-box__icon">🔥</span>
-        <strong class="stat-box__value">{{ player().streak }} día</strong>
+        <strong class="stat-box__value">{{ player().streak }} {{ player().streak === 1 ? 'día' : 'días' }}</strong>
         <span class="stat-box__label">Racha activa</span>
       </div>
       <div class="stat-box">
@@ -73,6 +73,9 @@
 
     <!-- Pie del modal -->
     <footer class="modal-footer">
+      <button type="button" class="pq-btn pq-btn--danger" (click)="resetProgress()">
+        ↺ Reiniciar progreso
+      </button>
       <button type="button" class="pq-btn pq-btn--primary" (click)="closeModal()">
         Continuar Aventura
       </button>

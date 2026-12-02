@@ -447,3 +447,13 @@
     .cta-prompt { text-align: center; }
   }
 }
+
+.sync-warning {
+  margin: 0;
+  padding: 0.55rem 0.9rem;
+  border-radius: var(--pq-radius-sm);
+  background: var(--pq-danger-bg);
+  border-left: 3px solid var(--pq-danger);
+  color: #fca5a5;
+  font-size: 0.82rem;
+}

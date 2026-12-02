@@ -1,1 +1,37 @@
-<p>diccionario-modal works!</p>
+<div class="modal-backdrop" (click)="onBackdropClick($event)" role="dialog" aria-modal="true" aria-labelledby="dictionary-modal-title">
+  <section class="pq-panel pq-panel--neon-emerald modal-card">
+    <header class="modal-header">
+      <h2 id="dictionary-modal-title" class="pq-section-header emerald">🌐 Diccionario Puente Bilingüe</h2>
+      <button type="button" class="close-btn" (click)="closeModal()" aria-label="Cerrar diccionario">✕</button>
+    </header>
+
+    <p class="modal-text">
+      Los comandos de Python están en inglés. Aquí tienes qué significa cada uno en español y para qué lo usarás en tus misiones.
+    </p>
+
+    <div class="glossary-table-wrapper">
+      <table class="glossary-table">
+        <thead>
+          <tr>
+            <th>Comando en Python (Inglés)</th>
+            <th>Significado (Español)</th>
+            <th>¿Para qué sirve en tus misiones?</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (word of bilingualGlossary; track word.keyword) {
+            <tr>
+              <td><code class="code-token">{{ word.keyword }}</code></td>
+              <td><strong>{{ word.spanish }}</strong></td>
+              <td>{{ word.usage }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <footer class="modal-footer">
+      <button type="button" class="pq-btn pq-btn--primary" (click)="closeModal()">Cerrar</button>
+    </footer>
+  </section>
+</div>

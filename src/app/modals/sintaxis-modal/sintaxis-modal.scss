@@ -1,0 +1,112 @@
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  background-color: rgba(6, 9, 14, 0.82);
+  backdrop-filter: blur(6px);
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  animation: fadeIn 0.18s ease-out;
+}
+
+.modal-card {
+  width: 100%;
+  max-width: 500px;
+  max-height: 90vh;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.95rem;
+  animation: popIn 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+
+  .pq-section-header {
+    margin-bottom: 0;
+  }
+
+  .close-btn {
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid var(--pq-border-subtle);
+    color: var(--pq-text-muted);
+    width: 34px;
+    height: 34px;
+    border-radius: var(--pq-radius-sm);
+    cursor: pointer;
+    font-size: 1rem;
+    flex-shrink: 0;
+    transition: var(--pq-transition);
+
+    &:hover {
+      border-color: var(--pq-danger);
+      color: #fca5a5;
+      background-color: var(--pq-danger-bg);
+    }
+  }
+}
+
+.modal-text {
+  font-size: 0.9rem;
+  color: var(--pq-text-main);
+  line-height: 1.5;
+
+  code {
+    font-family: var(--pq-font-mono);
+    color: var(--pq-cyan);
+  }
+}
+
+.modal-footer {
+  display: flex;
+  justify-content: flex-end;
+  padding-top: 0.5rem;
+  border-top: 1px solid var(--pq-border-subtle);
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes popIn {
+  from { opacity: 0; transform: scale(0.94) translateY(8px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+.syntax-examples {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.syntax-ex {
+  padding: 0.6rem 0.8rem;
+  border-radius: var(--pq-radius-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  font-size: 0.82rem;
+
+  code {
+    font-family: var(--pq-font-mono);
+    font-size: 0.86rem;
+  }
+
+  &--ok {
+    background: rgba(0, 230, 118, 0.1);
+    border-left: 3px solid var(--pq-emerald);
+    color: var(--pq-emerald);
+  }
+
+  &--err {
+    background: var(--pq-danger-bg);
+    border-left: 3px solid var(--pq-danger);
+    color: #fca5a5;
+  }
+}

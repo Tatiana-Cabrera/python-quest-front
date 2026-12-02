@@ -13,8 +13,6 @@
 
   <!-- Introducción breve con botón de globito para definir "Sintaxis" -->
   <section class="pq-panel pq-panel--neon-cyan intro-banner">
-    <div class="intro-banner__icon" aria-hidden="true">🤖</div>
-    <div>
       <h1 class="pq-section-header syntax-heading">
         <span>Guía rápida de hechizos (Sintaxis</span>
         <button
@@ -32,140 +30,105 @@
         En Python escribimos las órdenes en inglés, pero la lógica se piensa en español.
         Usa esta guía sin penalización cada vez que necesites recordar cómo expresar un comando.
       </p>
-    </div>
+
+      <button
+        type="button"
+        class="pq-btn pq-btn--secondary dictionary-btn"
+        (click)="showDictionaryModal = true"
+        aria-haspopup="dialog"
+      >
+        🌐 Diccionario Puente Bilingüe
+      </button>
   </section>
 
-  <div class="double-container">
+  <!-- Tarjetas de conceptos fundamentales -->
+  <main class="concepts-grid right-col">
 
-
-
-      <!-- Diccionario Puente Bilingüe -->
-      <section class="pq-panel pq-panel--neon-emerald glossary-panel">
-        <h2 class="pq-section-header emerald">🌐 Diccionario Puente Bilingüe</h2>
-        <div class="glossary-table-wrapper">
-          <table class="glossary-table">
-            <thead>
-              <tr>
-                <th>Comando en Python (Inglés)</th>
-                <th>Significado (Español)</th>
-                <th>¿Para qué sirve en tus misiones?</th>
-              </tr>
-            </thead>
-            <tbody>
-              @for (word of bilingualGlossary; track word.keyword) {
-                <tr>
-                  <td><code class="code-token">{{ word.keyword }}</code></td>
-                  <td><strong>{{ word.spanish }}</strong></td>
-                  <td>{{ word.usage }}</td>
-                </tr>
-              }
-            </tbody>
-          </table>
+    @for (item of concepts; track item.id) {
+      <article class="pq-panel pq-panel--neon-white concept-card ">
+        <div class="concept-card__header">
+          <h2 class="concept-card__title">{{ item.title }}</h2>
+          <code class="keyword-pill">{{ item.syntaxTag }}</code>
         </div>
-      </section>
 
-      <!-- Tarjetas de conceptos fundamentales (sin etiquetas de categoría + con mini-test) -->
-      <main class="concepts-grid">
+        <p class="concept-card__desc">{{ item.description }}</p>
 
-        @for (item of concepts; track item.id) {
-          <article class="pq-panel concept-card">
-            <div class="concept-card__header">
-              <h2 class="concept-card__title">{{ item.title }}</h2>
-              <code class="keyword-pill">{{ item.syntaxTag }}</code>
-            </div>
-
-            <p class="concept-card__desc">{{ item.description }}</p>
-
-            <!-- Bloque de código -->
-            <div class="pq-code-editor concept-editor">
-              <div class="pq-code-editor__lines" aria-hidden="true">
-                @for (line of getCodeLines(item.code); track $index) {
-                  <div>{{ $index + 1 }}</div>
-                }
-              </div>
-              <div class="pq-code-editor__content">{{ item.code }}</div>
-            </div>
-
-            <!-- Salida esperada -->
-            <div class="pq-console concept-console">
-              <span class="pq-console__prompt">&gt; Salida:</span>
-              <div class="pq-console__success">✓ {{ item.output }}</div>
-            </div>
-
-            <p class="concept-card__tip">
-              <strong>💡 Tip:</strong> {{ item.tip }}
-            </p>
-
-            <!-- Mini-prueba de comprensión -->
-            <div class="concept-quiz">
-              <p class="concept-quiz__question">🧪 Prueba rápida: {{ item.quiz.question }}</p>
-              <div class="concept-quiz__options">
-                @for (opt of item.quiz.options; track opt.label; let idx = $index) {
-                  <button
-                    type="button"
-                    class="quiz-option-btn"
-                    [class.is-selected]="item.quiz.selectedIndex === idx"
-                    [class.is-correct]="item.quiz.selectedIndex === idx && opt.isCorrect"
-                    [class.is-wrong]="item.quiz.selectedIndex === idx && !opt.isCorrect"
-                    (click)="selectQuizOption(item, idx)"
-                  >
-                    <code>{{ opt.label }}</code>
-                  </button>
-                }
-              </div>
-
-              @if (item.quiz.selectedIndex !== null) {
-                <div
-                  class="quiz-feedback"
-                  [class.is-correct]="item.quiz.options[item.quiz.selectedIndex].isCorrect"
-                  [class.is-wrong]="!item.quiz.options[item.quiz.selectedIndex].isCorrect"
-                  role="status"
-                >
-                  {{ item.quiz.options[item.quiz.selectedIndex].feedback }}
-                </div>
-              }
-            </div>
-          </article>
+        @if (item.id === 'operadores') {
+          <button
+            type="button"
+            class="comments-bubble-btn"
+            (click)="showCommentsModal = true"
+            aria-haspopup="dialog"
+            title="¿Qué son los comentarios?"
+          >
+            💬 ¿Qué significa el # en el código? (Comentarios)
+          </button>
         }
-      </main>
-  </div>
+
+        <!-- Bloque de código -->
+        <div class="pq-code-editor concept-editor">
+          <div class="pq-code-editor__lines" aria-hidden="true">
+            @for (line of getCodeLines(item.code); track $index) {
+              <div>{{ $index + 1 }}</div>
+            }
+          </div>
+          <div class="pq-code-editor__content">{{ item.code }}</div>
+        </div>
+
+        <!-- Salida esperada -->
+        <div class="pq-console concept-console">
+          <span class="pq-console__prompt">&gt; Salida:</span>
+          <div class="pq-console__success">✓ {{ item.output }}</div>
+        </div>
+
+        <p class="concept-card__tip">
+          <strong>💡 Tip:</strong> {{ item.tip }}
+        </p>
+
+        <!-- Mini-prueba de comprensión -->
+        <div class="concept-quiz">
+          <p class="concept-quiz__question">🧪 Prueba rápida: {{ item.quiz.question }}</p>
+          <div class="concept-quiz__options">
+            @for (opt of item.quiz.options; track opt.label; let idx = $index) {
+              <button
+                type="button"
+                class="quiz-option-btn"
+                [class.is-selected]="item.quiz.selectedIndex === idx"
+                [class.is-correct]="item.quiz.selectedIndex === idx && opt.isCorrect"
+                [class.is-wrong]="item.quiz.selectedIndex === idx && !opt.isCorrect"
+                (click)="selectQuizOption(item, idx)"
+              >
+                <code>{{ opt.label }}</code>
+              </button>
+            }
+          </div>
+
+          @if (item.quiz.selectedIndex !== null) {
+            <div
+              class="quiz-feedback"
+              [class.is-correct]="item.quiz.options[item.quiz.selectedIndex].isCorrect"
+              [class.is-wrong]="!item.quiz.options[item.quiz.selectedIndex].isCorrect"
+              role="status"
+            >
+              {{ item.quiz.options[item.quiz.selectedIndex].feedback }}
+            </div>
+          }
+        </div>
+      </article>
+    }
+  </main>
 </div>
 
-<!-- MODAL DE DEFINICIÓN DE "SINTAXIS" -->
+
+<!-- MODALES (componentes independientes en src/app/modals) -->
 @if (showSyntaxModal) {
-  <div class="modal-backdrop" (click)="showSyntaxModal = false" role="dialog" aria-modal="true" aria-labelledby="syntax-modal-title">
-    <section class="pq-panel pq-panel--neon-cyan modal-card" (click)="$event.stopPropagation()">
-      <header class="modal-header">
-        <h2 id="syntax-modal-title" class="pq-section-header">💬 ¿Qué es la sintaxis?</h2>
-        <button type="button" class="close-btn" (click)="showSyntaxModal = false" aria-label="Cerrar ventana">✕</button>
-      </header>
+  <app-sintaxis-modal (closed)="showSyntaxModal = false" />
+}
 
-      <p class="modal-text">
-        En programación, la <strong>sintaxis</strong> es el conjunto de reglas que indica cómo escribir y ordenar
-        las palabras, símbolos y espacios para que Python entienda exactamente qué quieres hacer.
-      </p>
+@if (showCommentsModal) {
+  <app-comentarios-modal (closed)="showCommentsModal = false" />
+}
 
-      <p class="modal-text">
-        Es como la <strong>ortografía y gramática</strong> del español: si olvidas un paréntesis, unas comillas dobles
-        o un signo <code>=</code>, Python no podrá ejecutar el hechizo y te avisará con un <code>SyntaxError</code>.
-      </p>
-
-      <div class="syntax-examples">
-        <div class="syntax-ex syntax-ex--ok">
-          <span>✓ Sintaxis correcta:</span>
-          <code>print("Hola, aventurero")</code>
-        </div>
-        <div class="syntax-ex syntax-ex--err">
-          <span>✕ Error de sintaxis (faltan paréntesis y comillas):</span>
-          <code>print Hola, aventurero</code>
-        </div>
-      </div>
-
-      <footer class="modal-footer">
-        <button type="button" class="pq-btn pq-btn--primary" (click)="showSyntaxModal = false">
-          ¡Entendido!
-        </button>
-      </footer>
-    </section>
-  </div>
+@if (showDictionaryModal) {
+  <app-diccionario-modal (closed)="showDictionaryModal = false" />
 }

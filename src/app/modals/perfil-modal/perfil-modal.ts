@@ -1,5 +1,6 @@
-import { Component, HostListener, input, output } from '@angular/core';
+import { Component, HostListener, computed, inject, output } from '@angular/core';
 import { DecimalPipe } from '@angular/common';
+import { ProgressService } from '../../core/progress/progress.service';
 
 export interface PlayerProfile {
   username: string;
@@ -29,30 +30,47 @@ interface AchievementItem {
   styleUrl: './perfil-modal.scss'
 })
 export class PerfilModal {
-  player = input<PlayerProfile>({
+  private readonly progress = inject(ProgressService);
+
+  /** Perfil derivado del progreso real del jugador. */
+  player = computed<PlayerProfile>(() => ({
     username: 'Aventurero',
     avatar: '🤖',
-    rank: 'Aprendiz de Geometría',
-    level: 1,
-    xp: 150,
-    maxXp: 500,
-    streak: 1,
-    missionsDone: 1,
-    totalMissions: 5,
-    stars: 2
-  });
+    rank: this.progress.rank(),
+    level: this.progress.level(),
+    xp: this.progress.xpInLevel(),
+    maxXp: this.progress.maxXp,
+    streak: this.progress.streak(),
+    missionsDone: this.progress.completedCount(),
+    totalMissions: this.progress.missions().length,
+    stars: this.progress.totalStars()
+  }));
 
   closed = output<void>();
 
-  achievements: AchievementItem[] = [
-    { id: 'vars', title: 'Variables', subtitle: 'Primera misión', icon: '🏆', status: 'unlocked' },
-    { id: 'loops', title: 'Bucles', subtitle: 'En progreso...', icon: '🔄', status: 'in-progress' },
-    { id: 'funcs', title: 'Funciones', subtitle: 'Bloqueado', icon: '🧩', status: 'locked' }
-  ];
+  /** Una insignia por misión: se obtiene al completarla. */
+  get achievements(): AchievementItem[] {
+    return this.progress.missions().map((m) => ({
+      id: 'mission-' + m.id,
+      title: m.achievement.title,
+      icon: m.achievement.icon,
+      subtitle:
+        m.status === 'completed' ? m.pythonConcept : m.status === 'unlocked' ? 'En progreso...' : 'Bloqueado',
+      status: m.status === 'completed' ? 'unlocked' : m.status === 'unlocked' ? 'in-progress' : 'locked'
+    }));
+  }
 
   get xpPercent(): number {
     const p = this.player();
     return Math.round((p.xp / p.maxXp) * 100);
+  }
+
+  /** Borra el progreso (útil para repetir la prueba desde cero). */
+  resetProgress(): void {
+    const confirmed = typeof window !== 'undefined' ? window.confirm('¿Reiniciar todo tu progreso? Esta acción no se puede deshacer.') : false;
+    if (confirmed) {
+      this.progress.reset();
+    }
   }
 
   @HostListener('document:keydown.escape')

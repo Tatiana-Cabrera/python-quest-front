@@ -1,0 +1,333 @@
+<div class="arena-container">
+
+  <!-- 1. BARRA SUPERIOR (HUD) -->
+  <header class="pq-topbar">
+    <div class="header-left">
+      <a routerLink="/menu" class="pq-btn pq-btn--secondary btn-sm">← Regresar al mapa</a>
+      <div class="pq-title-brand">
+        <span aria-hidden="true">⚔️</span>
+        <span>PYTHON QUEST</span>
+      </div>
+    </div>
+
+    <div class="pq-topbar__stats">
+      <span class="player-tag">🧙‍♂️ PLAYER: <strong>Aventurero</strong></span>
+      <span class="pq-badge pq-badge--level">LVL {{ levelLabel }}</span>
+
+      <div class="xp-inline">
+        <span class="xp-label">XP {{ xpInLevel }} / {{ maxXp }}</span>
+        <div class="pq-progress">
+          <div class="pq-progress__fill" [style.width.%]="xpPercent"></div>
+        </div>
+      </div>
+
+      <a routerLink="/login" class="pq-btn pq-btn--danger">Salir</a>
+    </div>
+  </header>
+
+  <!-- 2. LAYOUT PRINCIPAL DE LA ARENA (2 COLUMNAS) -->
+  <main class="pq-arena-grid pq-arena-grid--two-cols">
+
+    <!-- COLUMNA IZQUIERDA: MISIÓN, RECOMPENSA, BOTÓN DE AYUDA Y COMPAÑERO -->
+    <aside class="pq-panel pq-panel--neon-cyan mission-panel">
+      <div>
+        <div class="mission-title-row">
+          <h1 class="pq-section-header emerald">🗺️ MISIÓN 5</h1>
+          <span class="pq-badge pq-badge--mission">Nivel 5</span>
+        </div>
+        <h2 class="mission-name">La Esfera de Energía (Volumen 3D)</h2>
+
+        <!-- Pergamino de instrucciones -->
+        <div class="pq-mission-scroll">
+          <p><strong>¡Los bugs invaden el reino!</strong></p>
+          <p class="mt-sm">
+            Para lanzar tu esfera de energía necesitas su volumen: una esfera de
+            <span class="highlight">radio = 2</span> con <span class="highlight">pi = 3.1416</span>.
+          </p>
+          <ol class="steps-list">
+            <li>Usa la constante <span class="code-inline">pi</span> y el parámetro <span class="code-inline">radio</span> de la función.</li>
+            <li>Completa lo que devuelve la función en la línea 4 (<span class="code-inline">return ...</span>). Recuerda la fórmula del volumen de la esfera.</li>
+            <li>Con la esfera lista, cambia de carril con <span class="code-inline">↑ ↓</span> y lanza esferas de energía con <span class="code-inline">ESPACIO</span> para eliminar a los bugs.</li>
+          </ol>
+        </div>
+
+        <!-- Recompensa -->
+        <div class="reward-panel">
+          <div>
+            <span class="reward-tag">RECOMPENSA:</span>
+            <div class="pq-xp-text">+400 XP</div>
+          </div>
+          <div class="badge-preview">
+            <span class="badge-icon" aria-hidden="true">🔮</span>
+            <span>Insignia: <strong>Gran Maestro Geómetra</strong></span>
+          </div>
+        </div>
+
+        <!-- Disparador del Modal de Ayuda -->
+        <div class="hints-trigger-box">
+          <button type="button" class="help-modal-trigger" (click)="openHelpModal()">
+            <span aria-hidden="true">💡</span>
+            <span>¿Necesitas ayuda? Ver pistas</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Compañero de aventura -->
+      <div class="companion-mini">
+        <span class="companion-mini__icon" aria-hidden="true">🤖</span>
+        <p>{{ companionTip }}</p>
+      </div>
+    </aside>
+
+    <!-- COLUMNA DERECHA: VIDEOJUEGO 2D + EDITOR DE CÓDIGO + CONSOLA -->
+    <section class="arena-right">
+
+      <!-- FILA SUPERIOR: CANVAS 2D Y TERMINAL DE CÓDIGO -->
+      <div class="top-workspace">
+
+        <!-- VIEWPORT DEL VIDEOJUEGO 2D (sin botón de expandir) -->
+        <div class="pq-panel pq-panel--neon-cyan game-panel">
+          <div class="game-hud">
+            <span class="game-hud__label">
+              ⚡ ENERGÍA DE LA ESFERA: <strong>{{ energyValue }} / 100</strong>
+            </span>
+
+            <span class="pq-badge" [class.pq-badge--mission]="gameUnlocked" [class.pq-badge--info]="!gameUnlocked">
+              {{ gameWon ? '🏆 ¡BUGS ELIMINADOS!' : (gameLost ? '💥 ¡DERROTADO!' : (gameUnlocked ? '🎮 MODO JUGABLE ACTIVO' : '🔧 MECÁNICA ROTA')) }}
+            </span>
+          </div>
+
+          <!-- Barra de energía del puente -->
+          <div class="pq-progress energy-bar">
+            <div
+              class="pq-progress__fill"
+              [class.bar-error]="energyValue > 0 && energyValue < 100"
+              [style.width.%]="energyBarPercent"
+            ></div>
+          </div>
+
+          <!-- Lienzo 2D interactivo -->
+          <div class="canvas-wrapper">
+            <canvas #gameCanvas width="560" height="230" aria-label="Videojuego 2D: lanza esferas de energía a los bugs que avanzan por tres carriles" (pointerdown)="onCanvasPointer($event)"></canvas>
+
+            @if (gameWon && victory) {
+              <div class="victory-overlay">
+                <h3>🏆 ¡MISIÓN COMPLETADA!</h3>
+                <p>
+                  Encendiste la esfera de energía con Python
+                  @if (victory.firstCompletion) {
+                    (+{{ victory.xpGained }} XP)
+                  }
+                  y {{ gameSummary }}.
+                </p>
+                <div class="victory-stars" role="img" [attr.aria-label]="victory.stars + ' de 3 estrellas'">
+                  @for (s of [1, 2, 3]; track s) {
+                    <span class="star" [class.filled]="s <= victory.stars">★</span>
+                  }
+                </div>
+                <small class="victory-criteria">★ Misión completada · ★ Sin perder vidas · ★ Máximo 1 intento fallido</small>
+                @if (unlockedMissionTitle) {
+                  <p class="victory-unlock">🔓 ¡Misión desbloqueada: {{ unlockedMissionTitle }}!</p>
+                } @else if (!victory.firstCompletion) {
+                  <p class="victory-unlock">Ya habías completado esta misión: no suma XP extra.</p>
+                }
+                <div class="victory-actions">
+                  <button type="button" class="pq-btn pq-btn--secondary" (click)="restartGame()">
+                    ↻ Volver a jugar
+                  </button>
+                  <a [routerLink]="nextRoute" class="pq-btn pq-btn--primary">
+                    {{ nextLabel }}
+                  </a>
+                </div>
+              </div>
+            }
+            @if (gameLost) {
+              <div class="victory-overlay defeat-overlay">
+                <h3>💥 ¡TE DERROTARON!</h3>
+                <p>Los bugs llegaron hasta el mago. Cambia de carril y lanza más esferas de energía.</p>
+                <div class="victory-actions">
+                  <button type="button" class="pq-btn pq-btn--primary" (click)="restartGame()">↻ Reintentar</button>
+                </div>
+              </div>
+            }
+          </div>
+
+          <!-- Controles del juego -->
+          <div class="game-controls-bar">
+            @if (gameUnlocked) {
+              <span class="controls-hint"><strong>↑ ↓</strong> cambian de carril y <strong>Espacio</strong> lanza una esfera (mantenlo para disparar en ráfaga)</span>
+              <div class="touch-controls">
+                <button
+                  type="button"
+                  class="ctrl-btn"
+                  (pointerdown)="press('up', true)" (pointerup)="press('up', false)"
+                  (pointerleave)="press('up', false)" (pointercancel)="press('up', false)"
+                  aria-label="Subir de carril"
+                >▲</button>
+                <button
+                  type="button"
+                  class="ctrl-btn"
+                  (pointerdown)="press('action', true)" (pointerup)="press('action', false)"
+                  (pointerleave)="press('action', false)" (pointercancel)="press('action', false)"
+                  aria-label="Lanzar esfera de energía"
+                >🔥 Lanzar</button>
+                <button
+                  type="button"
+                  class="ctrl-btn"
+                  (pointerdown)="press('down', true)" (pointerup)="press('down', false)"
+                  (pointerleave)="press('down', false)" (pointercancel)="press('down', false)"
+                  aria-label="Bajar de carril"
+                >▼</button>
+              </div>
+            } @else {
+              <span class="controls-hint locked-hint">
+                🔒 Repara la función Python para cargar tu esfera de energía.
+              </span>
+            }
+          </div>
+        </div>
+
+        <!-- TERMINAL DE HECHIZOS (EDITOR CON ZONA EDITABLE BLOQUEADA) -->
+        <div class="pq-panel pq-panel--neon-emerald editor-panel">
+          <div class="editor-header">
+            <h2 class="pq-section-header">🔮 TERMINAL DE HECHIZOS (PYTHON)</h2>
+            <button type="button" class="reset-code-btn" (click)="resetCode()">↺ Reiniciar</button>
+          </div>
+
+          <!-- Teclado asistido HCI (inserta bloques en la zona editable) -->
+          <div class="snippet-bar" aria-label="Teclado asistido de Python">
+            <span class="snippet-label">Insertar bloque:</span>
+            @for (chip of codeSnippets; track chip.label) {
+              <button type="button" class="snippet-chip" (click)="insertSnippet(chip.value)">
+                {{ chip.label }}
+              </button>
+            }
+          </div>
+
+          <!-- Editor estructurado: solo la línea 4 es editable -->
+          <div class="pq-code-editor structured-editor" (click)="focusCodeInput()">
+            <div class="code-line code-line--readonly">
+              <span class="line-num" aria-hidden="true">1</span>
+              <span class="code-comment"># Reto final: esfera de radio 2</span>
+            </div>
+            <div class="code-line code-line--readonly">
+              <span class="line-num" aria-hidden="true">2</span>
+              <span><span class="code-var">pi</span> = <span class="code-num">3.1416</span></span>
+            </div>
+            <div class="code-line code-line--readonly">
+              <span class="line-num" aria-hidden="true">3</span>
+              <span><span class="code-fn">def</span> <span class="code-var">volumen_esfera</span>(<span class="code-var">radio</span>):</span>
+            </div>
+            <div class="code-line code-line--editable">
+              <span class="line-num" aria-hidden="true">4</span>
+              <span class="editable-prefix">&nbsp;&nbsp;&nbsp;&nbsp;<span class="code-fn">return</span>&nbsp;</span>
+              <input
+                #codeInput
+                type="text"
+                class="editable-code-input"
+                [(ngModel)]="areaExpression"
+                (keydown.enter)="runCode()"
+                placeholder="escribe o inserta aquí..."
+                spellcheck="false"
+                autocomplete="off"
+                autocapitalize="off"
+                aria-label="Zona editable para lo que devuelve la función"
+              />
+            </div>
+            <div class="code-line code-line--readonly">
+              <span class="line-num" aria-hidden="true">5</span>
+              <span><span class="code-fn">print</span>(<span class="code-var">volumen_esfera</span>(<span class="code-num">2</span>))</span>
+            </div>
+          </div>
+
+          <small class="editor-lock-note">
+            🔒 Solo puedes insertar código en la línea 4 (después de <code>return</code>).
+          </small>
+        </div>
+      </div>
+
+      <!-- BOTÓN PRINCIPAL DE EJECUCIÓN -->
+      <button type="button" class="pq-btn pq-btn--primary pq-btn--block run-btn" (click)="runCode()">
+        ⚡ ¡LANZAR HECHIZO! (EJECUTAR CÓDIGO)
+      </button>
+
+      <!-- CONSOLA DE SALIDA + SEMÁFORO MULTIMODAL -->
+      <section class="pq-panel console-panel" aria-live="polite">
+        <div class="console-main">
+          <h3 class="pq-section-header">_&gt; SALIDA DE CONSOLA / RESULTADO</h3>
+          <div class="pq-console">
+            <div class="pq-console__prompt">&gt; {{ consoleOutput }}</div>
+            @if (feedbackMessage) {
+              <div
+                class="console-feedback"
+                [class.is-success]="compileStatus === 'success'"
+                [class.is-error]="compileStatus === 'error'"
+              >
+                {{ feedbackMessage }}
+              </div>
+            }
+          </div>
+        </div>
+
+        <div class="status-box">
+          <span class="status-box__label">ESTADO DEL CÓDIGO</span>
+          <div class="pq-status-trio">
+            <div class="pq-status-trio__item ok" [class.active]="compileStatus === 'success'" title="Correcto">✓</div>
+            <div class="pq-status-trio__item skull" [class.active]="compileStatus === 'idle'" title="Esperando">💀</div>
+            <div class="pq-status-trio__item err" [class.active]="compileStatus === 'error'" title="Error">✕</div>
+          </div>
+        </div>
+      </section>
+
+    </section>
+  </main>
+</div>
+
+<!-- MODAL EXPANDIBLE DE AYUDA (PISTAS PROGRESIVAS) -->
+@if (showHelpModal) {
+  <div class="modal-backdrop" (click)="closeHelpModal()" role="dialog" aria-modal="true" aria-labelledby="help-modal-title">
+    <section class="pq-panel pq-panel--neon-cyan modal-card" (click)="$event.stopPropagation()">
+      <header class="modal-header">
+        <h2 id="help-modal-title" class="pq-section-header gold">💡 ¿Necesitas ayuda?</h2>
+        <button type="button" class="close-btn" (click)="closeHelpModal()" aria-label="Cerrar ventana de ayuda">✕</button>
+      </header>
+
+      <p class="modal-intro">
+        Selecciona una pista progresiva sin penalización de puntos para resolver la Misión 5:
+      </p>
+
+      <div class="modal-hints-buttons">
+        <button type="button" class="hint-btn" [class.active]="activeHint === 1" (click)="toggleHint(1)">
+          Pista 1: Fórmula
+        </button>
+        <button type="button" class="hint-btn" [class.active]="activeHint === 2" (click)="toggleHint(2)">
+          Pista 2: Sintaxis
+        </button>
+        <button type="button" class="hint-btn" [class.active]="activeHint === 3" (click)="toggleHint(3)">
+          Pista 3: Ejemplo
+        </button>
+      </div>
+
+      @if (activeHint > 0) {
+        <div class="hint-box" role="status">
+          @if (activeHint === 1) {
+            <p>El volumen de una esfera es <strong>(4/3) × π × radio³</strong>. Con radio = 2 resulta 33.5104.</p>
+          } @else if (activeHint === 2) {
+            <p>El cubo se escribe con <code>** 3</code> y la fracción 4/3 con una división entre paréntesis: <code>(4 / 3) * pi * radio ** 3</code>.</p>
+          } @else if (activeHint === 3) {
+            <pre class="hint-code">pi = 3.1416&#10;&#10;def volumen_esfera(radio):&#10;    return (4 / 3) * pi * radio ** 3&#10;&#10;print(volumen_esfera(2))</pre>
+          }
+        </div>
+      }
+
+      <footer class="modal-footer">
+        <a routerLink="/matematicas" class="pq-btn pq-btn--secondary" (click)="closeHelpModal()">
+          📐 Ver fórmulas ↗
+        </a>
+        <button type="button" class="pq-btn pq-btn--primary" (click)="closeHelpModal()">
+          Volver al reto
+        </button>
+      </footer>
+    </section>
+  </div>
+}

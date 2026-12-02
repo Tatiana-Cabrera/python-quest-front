@@ -22,7 +22,7 @@
 
       <div class="stat-pill">
         <span aria-hidden="true">🔥</span>
-        <span>Racha: <strong>{{ player.streak }} día</strong></span>
+        <span>Racha: <strong>{{ player.streak }} {{ player.streak === 1 ? 'día' : 'días' }}</strong></span>
       </div>
 
       <div class="stat-pill">
@@ -60,6 +60,12 @@
       <span>Tu Perfil</span>
     </button>
   </nav>
+
+  @if (syncError) {
+    <p class="sync-warning" role="alert">
+      ⚠️ No se pudo guardar tu progreso. Revisa tu conexión: se volverá a intentar al completar la siguiente misión.
+    </p>
+  }
 
   <!-- 3. ÁREA CENTRAL: MAPA VISUAL + PANEL DE PROGRESO Y APOYO -->
   <main class="menu-workspace">

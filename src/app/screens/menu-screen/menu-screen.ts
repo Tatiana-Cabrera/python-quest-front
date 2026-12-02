@@ -2,20 +2,10 @@ import { Component, inject } from '@angular/core';
 import { DecimalPipe } from '@angular/common';
 import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { PerfilModal } from '../../modals/perfil-modal/perfil-modal';
+import { MissionView, ProgressService } from '../../core/progress/progress.service';
+import { MissionStatus } from '../../core/progress/progress.model';
 
-export type MissionStatus = 'completed' | 'unlocked' | 'locked';
-
-export interface MissionNode {
-  id: number;
-  title: string;
-  mathTopic: string;
-  pythonConcept: string;
-  icon: string;
-  status: MissionStatus;
-  stars: number;
-  xpReward: number;
-  tip: string;
-}
+export type { MissionStatus } from '../../core/progress/progress.model';
 
 @Component({
   selector: 'app-menu-screen',
@@ -25,81 +15,44 @@ export interface MissionNode {
 })
 export class MenuScreen {
   private router = inject(Router);
+  private progress = inject(ProgressService);
 
   showProfileModal = false;
 
-  player = {
-    username: 'Aventurero',
-    level: 1,
-    xp: 150,
-    maxXp: 500,
-    streak: 1
-  };
+  /** Misión elegida por el jugador; si es null se muestra la actual (primera disponible). */
+  private selectedId: number | null = null;
 
-  missions: MissionNode[] = [
-    {
-      id: 1,
-      title: 'Las variables arcanas',
-      mathTopic: 'Área del Cuadrado (2D)',
-      pythonConcept: 'Variables y print()',
-      icon: '🟩',
-      status: 'completed',
-      stars: 2,
-      xpReward: 150,
-      tip: 'Ya dominas variables y el área del cuadrado. Puedes repetir el reto para conseguir 3 estrellas.'
-    },
-    {
-      id: 2,
-      title: 'El escudo triangular',
-      mathTopic: 'Área del Triángulo (2D)',
-      pythonConcept: 'Operadores aritméticos',
-      icon: '🔺',
-      status: 'unlocked',
-      stars: 0,
-      xpReward: 200,
-      tip: 'El escudo del héroe está roto. Usa (base * altura) / 2 en Python para reparar su área de defensa.'
-    },
-    {
-      id: 3,
-      title: 'El portal circular',
-      mathTopic: 'Área del Círculo (2D)',
-      pythonConcept: 'Constantes y potencias (**)',
-      icon: '🌀',
-      status: 'locked',
-      stars: 0,
-      xpReward: 250,
-      tip: 'Completa "El escudo triangular" para desbloquear este portal geométrico.'
-    },
-    {
-      id: 4,
-      title: 'El cofre cúbico',
-      mathTopic: 'Volumen de Prismas (3D)',
-      pythonConcept: 'Funciones básicas (def)',
-      icon: '📦',
-      status: 'locked',
-      stars: 0,
-      xpReward: 300,
-      tip: 'Necesitas superar el Nivel 3 para calcular la capacidad 3D de este cofre.'
-    },
-    {
-      id: 5,
-      title: 'La esfera de energía',
-      mathTopic: 'Volumen de Esfera (3D)',
-      pythonConcept: 'Reto integrador Python',
-      icon: '🔮',
-      status: 'locked',
-      stars: 0,
-      xpReward: 400,
-      tip: 'El desafío final de Geometría Arcana. Desbloquea los niveles previos para entrar.'
-    }
-  ];
+  /** Datos del HUD, siempre derivados del progreso real. */
+  get player() {
+    return {
+      username: 'Aventurero',
+      level: this.progress.level(),
+      xp: this.progress.xpInLevel(),
+      maxXp: this.progress.maxXp,
+      streak: this.progress.streak()
+    };
+  }
 
-  // Selecciona por defecto la misión actual disponible (Nivel 2)
-  selectedMission: MissionNode =
-    this.missions.find((m) => m.status === 'unlocked') ?? this.missions[0];
+  get missions(): MissionView[] {
+    return this.progress.missions();
+  }
+
+  get syncError(): boolean {
+    return this.progress.syncError();
+  }
+
+  /** Por defecto: la misión actual disponible; si ya están todas completadas, la última. */
+  get selectedMission(): MissionView {
+    const all = this.missions;
+    return (
+      all.find((m) => m.id === this.selectedId) ??
+      all.find((m) => m.status === 'unlocked') ??
+      all[all.length - 1]
+    );
+  }
 
   get completedCount(): number {
-    return this.missions.filter((m) => m.status === 'completed').length;
+    return this.progress.completedCount();
   }
 
   get progressPercentage(): number {
@@ -107,15 +60,25 @@ export class MenuScreen {
   }
 
   get xpPercentage(): number {
-    return Math.round((this.player.xp / this.player.maxXp) * 100);
+    return Math.round((this.progress.xpInLevel() / this.progress.maxXp) * 100);
   }
 
   get companionMessage(): string {
-    return this.selectedMission.tip;
+    const mission = this.selectedMission;
+    if (mission.status === 'locked') {
+      const previous = this.missions.find((m) => m.id === mission.id - 1);
+      return `Completa "${previous?.title ?? 'la misión anterior'}" para desbloquear este nivel.`;
+    }
+    if (mission.status === 'completed') {
+      return mission.stars >= 3
+        ? `¡Dominas ${mission.mathTopic} con 3 estrellas! Puedes repetirlo cuando quieras.`
+        : `Ya dominas ${mission.mathTopic}. Repite el reto para conseguir 3 estrellas.`;
+    }
+    return mission.tip;
   }
 
-  selectMission(mission: MissionNode): void {
-    this.selectedMission = mission;
+  selectMission(mission: MissionView): void {
+    this.selectedId = mission.id;
   }
 
   getStatusLabel(status: MissionStatus): string {
@@ -127,11 +90,9 @@ export class MenuScreen {
     return labels[status];
   }
 
-  startMission(mission: MissionNode): void {
+  startMission(mission: MissionView): void {
     if (mission.status === 'locked') return;
-    if (mission.id === 1) {
-      this.router.navigate(['/reto-uno']);
-    }
+    this.router.navigate([mission.route]);
   }
 
   logout(): void {

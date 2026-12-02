@@ -12,12 +12,12 @@
 
     <div class="pq-topbar__stats">
       <span class="player-tag">🧙‍♂️ PLAYER: <strong>Aventurero</strong></span>
-      <span class="pq-badge pq-badge--level">LVL 01</span>
+      <span class="pq-badge pq-badge--level">LVL {{ levelLabel }}</span>
 
       <div class="xp-inline">
-        <span class="xp-label">XP {{ currentXp }} / 500</span>
+        <span class="xp-label">XP {{ xpInLevel }} / {{ maxXp }}</span>
         <div class="pq-progress">
-          <div class="pq-progress__fill" [style.width.%]="(currentXp / 500) * 100"></div>
+          <div class="pq-progress__fill" [style.width.%]="xpPercent"></div>
         </div>
       </div>
 
@@ -93,7 +93,7 @@
             </span>
 
             <span class="pq-badge" [class.pq-badge--mission]="gameUnlocked" [class.pq-badge--info]="!gameUnlocked">
-              {{ gameWon ? '🏆 ¡COFRE ABIERTO!' : (gameUnlocked ? '🎮 MODO JUGABLE ACTIVO' : '🔧 MECÁNICA ROTA') }}
+              {{ gameWon ? '🏆 ¡COFRE ABIERTO!' : (gameLost ? '💥 ¡DERROTADO!' : (gameUnlocked ? '🎮 MODO JUGABLE ACTIVO' : '🔧 MECÁNICA ROTA')) }}
             </span>
           </div>
 
@@ -108,18 +108,35 @@
 
           <!-- Lienzo 2D interactivo -->
           <div class="canvas-wrapper">
-            <canvas #gameCanvas width="560" height="230" aria-label="Videojuego 2D de Python Quest"></canvas>
+            <canvas #gameCanvas width="560" height="230" aria-label="Videojuego 2D: cruza el puente reparado, recoge gemas y abre el cofre" (pointerdown)="onCanvasPointer($event)"></canvas>
 
-            @if (gameWon) {
+            @if (gameWon && victory) {
               <div class="victory-overlay">
                 <h3>🏆 ¡MISIÓN COMPLETADA!</h3>
-                <p>Reparaste el puente con Python (+150 XP) y recogiste {{ gemsCollected }}/{{ totalGems }} gemas.</p>
+                <p>
+                  Reparaste el puente con Python
+                  @if (victory.firstCompletion) {
+                    (+{{ victory.xpGained }} XP)
+                  }
+                  y {{ gameSummary }}.
+                </p>
+                <div class="victory-stars" role="img" [attr.aria-label]="victory.stars + ' de 3 estrellas'">
+                  @for (s of [1, 2, 3]; track s) {
+                    <span class="star" [class.filled]="s <= victory.stars">★</span>
+                  }
+                </div>
+                <small class="victory-criteria">★ Misión completada · ★ Todas las gemas · ★ Máximo 1 intento fallido</small>
+                @if (unlockedMissionTitle) {
+                  <p class="victory-unlock">🔓 ¡Misión desbloqueada: {{ unlockedMissionTitle }}!</p>
+                } @else if (!victory.firstCompletion) {
+                  <p class="victory-unlock">Ya habías completado esta misión: no suma XP extra.</p>
+                }
                 <div class="victory-actions">
-                  <button type="button" class="pq-btn pq-btn--secondary" (click)="resetPlayerPosition()">
+                  <button type="button" class="pq-btn pq-btn--secondary" (click)="restartGame()">
                     ↻ Volver a jugar
                   </button>
-                  <a routerLink="/menu" class="pq-btn pq-btn--primary">
-                    Siguiente reto →
+                  <a [routerLink]="nextRoute" class="pq-btn pq-btn--primary">
+                    {{ nextLabel }}
                   </a>
                 </div>
               </div>
@@ -134,21 +151,22 @@
                 <button
                   type="button"
                   class="ctrl-btn"
-                  (mousedown)="setKey('left', true)" (mouseup)="setKey('left', false)" (mouseleave)="setKey('left', false)"
-                  (touchstart)="setKey('left', true)" (touchend)="setKey('left', false)"
+                  (pointerdown)="press('left', true)" (pointerup)="press('left', false)"
+                  (pointerleave)="press('left', false)" (pointercancel)="press('left', false)"
                   aria-label="Mover izquierda"
                 >◀</button>
                 <button
                   type="button"
                   class="ctrl-btn"
-                  (mousedown)="triggerJump()" (touchstart)="triggerJump()"
+                  (pointerdown)="press('action', true)" (pointerup)="press('action', false)"
+                  (pointerleave)="press('action', false)" (pointercancel)="press('action', false)"
                   aria-label="Saltar"
                 >▲ Saltar</button>
                 <button
                   type="button"
                   class="ctrl-btn"
-                  (mousedown)="setKey('right', true)" (mouseup)="setKey('right', false)" (mouseleave)="setKey('right', false)"
-                  (touchstart)="setKey('right', true)" (touchend)="setKey('right', false)"
+                  (pointerdown)="press('right', true)" (pointerup)="press('right', false)"
+                  (pointerleave)="press('right', false)" (pointercancel)="press('right', false)"
                   aria-label="Mover derecha"
                 >▶</button>
               </div>
@@ -183,12 +201,10 @@
               <span class="line-num" aria-hidden="true">1</span>
               <span class="code-comment"># Repara el puente cuadrado de lado 10</span>
             </div>
-
             <div class="code-line code-line--readonly">
               <span class="line-num" aria-hidden="true">2</span>
               <span><span class="code-var">lado</span> = <span class="code-num">10</span></span>
             </div>
-
             <div class="code-line code-line--editable">
               <span class="line-num" aria-hidden="true">3</span>
               <span class="editable-prefix"><span class="code-var">area</span> = </span>
@@ -205,7 +221,6 @@
                 aria-label="Zona editable para calcular la variable area"
               />
             </div>
-
             <div class="code-line code-line--readonly">
               <span class="line-num" aria-hidden="true">4</span>
               <span><span class="code-fn">print</span>(<span class="code-var">area</span>)</span>

@@ -1,1 +1,45 @@
-<p>comentarios-modal works!</p>
+<div class="modal-backdrop" (click)="onBackdropClick($event)" role="dialog" aria-modal="true" aria-labelledby="comments-modal-title">
+  <section class="pq-panel pq-panel--neon-cyan modal-card">
+    <header class="modal-header">
+      <h2 id="comments-modal-title" class="pq-section-header">📝 ¿Qué es un comentario?</h2>
+      <button type="button" class="close-btn" (click)="closeModal()" aria-label="Cerrar ventana">✕</button>
+    </header>
+
+    <p class="modal-text">
+      Un <strong>comentario</strong> es una nota que escribes dentro del código para explicar qué hace cada línea.
+      En Python empieza con el símbolo <code>#</code>: todo lo que va después del <code>#</code> en esa línea
+      <strong>Python lo ignora</strong> al ejecutar el programa.
+    </p>
+
+    <p class="modal-text">Puedes escribirlo de dos formas:</p>
+
+    <div class="comment-examples">
+      <div class="comment-ex">
+        <span class="comment-ex__label">1. En su propia línea</span>
+        <pre class="comment-ex__code"><span class="c-note"># Calcula el área del cuadrado</span>
+<span class="c-var">area</span> = <span class="c-var">lado</span> * <span class="c-var">lado</span></pre>
+      </div>
+
+      <div class="comment-ex">
+        <span class="comment-ex__label">2. Al final de una línea de código</span>
+        <pre class="comment-ex__code"><span class="c-var">cuadrado</span> = <span class="c-var">b</span> ** <span class="c-num">2</span>   <span class="c-note"># 3² = 9</span></pre>
+      </div>
+    </div>
+
+    <div class="comment-note comment-note--ok">
+      <strong>✓ No cambian el resultado:</strong>
+      el programa funciona igual con o sin comentarios. En la tarjeta de operadores, los valores como
+      <code># 19</code> o <code># 48</code> son solo notas con el resultado esperado; Python no los calcula.
+    </div>
+
+    <div class="comment-note comment-note--tip">
+      <strong>💡 Tip del Puente Bilingüe:</strong>
+      escribe tus comentarios en español. Así puedes recordar la fórmula que usaste, mientras el código
+      sigue en inglés.
+    </div>
+
+    <footer class="modal-footer">
+      <button type="button" class="pq-btn pq-btn--primary" (click)="closeModal()">¡Entendido!</button>
+    </footer>
+  </section>
+</div>
