@@ -15,13 +15,12 @@ export const RETO_CINCO_CONFIG: RetoConfig = {
   target: 33.5104,
   tolerance: 0.01,
 
-  snippets: [
-    { label: '(4 / 3) * pi * radio ** 3', value: '(4 / 3) * pi * radio ** 3' },
-    { label: '4 / 3 * pi * radio ** 3', value: '4 / 3 * pi * radio ** 3' },
-    { label: '4 * pi * radio ** 2', value: '4 * pi * radio ** 2' },
-    { label: 'pi * radio ** 3', value: 'pi * radio ** 3' },
-    { label: '(4 / 3) * pi * radio ** 2', value: '(4 / 3) * pi * radio ** 2' }
-  ],
+  // Teclado asistido: el alumno arma la fórmula pieza por pieza (variables, operadores y números)
+  tokens: {
+    variables: ['pi', 'radio'],
+    operators: ['*', '/', '**', '+', '(', ')'],
+    numbers: ['2', '3', '4']
+  },
 
   knownWrong: [
     {
@@ -53,9 +52,9 @@ export const RETO_CINCO_CONFIG: RetoConfig = {
       consoleMsg: 'Resultado correcto, pero solo con radio = 2.',
       tip: 'Tu expresión da 33.5104 con radio = 2, pero con otros radios no coincide con el volumen de la esfera. Revisa que uses la fórmula completa con "pi" y "radio": (4 / 3) * pi * radio ** 3.'
     },
-    wrongResult: (value) => ({
-      consoleMsg: `${value} (Resultado obtenido fuera de los bloques esperados)`,
-      tip: 'Tu código no coincide con ninguno de los bloques de la misión. Recuerda: volumen de la esfera = (4/3) × π × radio³. En Python: "(4 / 3) * pi * radio ** 3". Debe dar 33.5104.'
+    wrongResult: (value, target) => ({
+      consoleMsg: `Tu resultado fue ${value}, pero necesitamos ${target}.`,
+      tip: 'Recuerda: el volumen de la esfera es (4/3) × π × radio³ (el cubo se escribe ** 3). Usa "pi" y "radio".'
     }),
     invalid: (raw) => ({
       consoleMsg: `Error en la expresión: "${raw}".`,

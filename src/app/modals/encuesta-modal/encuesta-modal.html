@@ -1,0 +1,43 @@
+<div class="modal-backdrop" (click)="onBackdropClick($event)" role="dialog" aria-modal="true" aria-labelledby="survey-title">
+  <section class="pq-panel pq-panel--neon-cyan modal-card">
+    <header class="modal-header">
+      <h2 id="survey-title" class="pq-section-header">📋 Tu opinión nos ayuda</h2>
+      <button type="button" class="close-btn" (click)="closeModal()" aria-label="Cerrar ventana">✕</button>
+    </header>
+
+    @if (!sent) {
+      @for (q of questions; track q.key) {
+        <fieldset class="question">
+          <legend>{{ q.text }}</legend>
+          <div class="faces">
+            @for (face of faces; track $index) {
+              <button
+                type="button"
+                class="face-btn"
+                [class.selected]="answers[q.key] === $index + 1"
+                [attr.aria-pressed]="answers[q.key] === $index + 1"
+                [attr.aria-label]="($index + 1) + ' de 5'"
+                (click)="rate(q.key, $index + 1)"
+              >{{ face }}</button>
+            }
+          </div>
+          <div class="scale-labels"><span>{{ q.low }}</span><span>{{ q.high }}</span></div>
+        </fieldset>
+      }
+
+      <label class="comment">
+        <span>¿Algo que cambiarías o agregarías? (opcional)</span>
+        <textarea rows="2" maxlength="300" (input)="onComment($event)" placeholder="Escribe aquí..."></textarea>
+      </label>
+
+      <footer class="modal-footer">
+        <button type="button" class="pq-btn pq-btn--primary" [disabled]="!canSend" (click)="send()">Enviar</button>
+      </footer>
+    } @else {
+      <p class="thanks">🎉 ¡Gracias! Tus respuestas nos ayudan a mejorar Python Quest.</p>
+      <footer class="modal-footer">
+        <button type="button" class="pq-btn pq-btn--primary" (click)="closeModal()">Cerrar</button>
+      </footer>
+    }
+  </section>
+</div>

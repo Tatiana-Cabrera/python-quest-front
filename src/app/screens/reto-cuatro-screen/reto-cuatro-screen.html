@@ -39,16 +39,15 @@
 
         <!-- Pergamino de instrucciones -->
         <div class="pq-mission-scroll">
-          <p><strong>¡El cofre está sellado!</strong></p>
-          <p class="mt-sm">
-            Para empezar a abrirlo necesitas calcular su capacidad: un prisma de
-            <span class="highlight">largo = 4</span>, <span class="highlight">ancho = 3</span> y <span class="highlight">alto = 5</span>.
-          </p>
-          <ol class="steps-list">
-            <li>La función <span class="code-inline">volumen_prisma(largo, ancho, alto)</span> ya está definida.</li>
-            <li>Completa lo que devuelve la función en la línea 3 (<span class="code-inline">return ...</span>).</li>
-            <li>Cuando la función funcione, lee el pergamino del cofre y abre sus 4 sellos eligiendo la respuesta correcta.</li>
-          </ol>
+          <p class="mission-goal">El cofre está sellado: completa la función que calcula su volumen (<span class="highlight">4 × 3 × 5</span>) para poder leer el pergamino.</p>
+          <details class="mission-steps" (toggle)="onStepsToggle($event)">
+            <summary>📖 Ver paso a paso</summary>
+            <ol class="steps-list">
+              <li>La función <span class="code-inline">volumen_prisma(largo, ancho, alto)</span> ya está definida.</li>
+              <li>Completa lo que devuelve la función en la línea 3 (<span class="code-inline">return ...</span>).</li>
+              <li>Cuando la función funcione, lee el pergamino del cofre y abre sus 4 sellos eligiendo la respuesta correcta.</li>
+            </ol>
+          </details>
         </div>
 
         <!-- Recompensa -->
@@ -109,6 +108,9 @@
           <!-- Lienzo 2D interactivo -->
           <div class="canvas-wrapper">
             <canvas #gameCanvas width="560" height="230" aria-label="Juego 2D: abre los cuatro sellos del cofre eligiendo la respuesta correcta del pergamino" (pointerdown)="onCanvasPointer($event)"></canvas>
+            @for (t of toasts; track t.id) {
+              <div class="floating-toast" [class.floating-toast--xp]="t.kind === 'xp'" role="status">{{ t.text }}</div>
+            }
 
             @if (gameWon && victory) {
               <div class="victory-overlay">
@@ -185,14 +187,30 @@
             <button type="button" class="reset-code-btn" (click)="resetCode()">↺ Reiniciar</button>
           </div>
 
-          <!-- Teclado asistido HCI (inserta bloques en la zona editable) -->
-          <div class="snippet-bar" aria-label="Teclado asistido de Python">
-            <span class="snippet-label">Insertar bloque:</span>
-            @for (chip of codeSnippets; track chip.label) {
-              <button type="button" class="snippet-chip" (click)="insertSnippet(chip.value)">
-                {{ chip.label }}
-              </button>
-            }
+          <!-- Teclado asistido por piezas: variables, operadores y números -->
+          <div class="token-bar" role="group" aria-label="Teclado asistido: arma tu fórmula pieza por pieza">
+            <div class="token-group">
+              <span class="token-label">Variables</span>
+              @for (t of tokenPalette.variables; track t) {
+                <button type="button" class="token-chip token-chip--var" (click)="insertToken(t)">{{ t }}</button>
+              }
+            </div>
+            <div class="token-group">
+              <span class="token-label">Operadores</span>
+              @for (t of tokenPalette.operators; track t) {
+                <button type="button" class="token-chip token-chip--op" (click)="insertToken(t)">{{ t }}</button>
+              }
+            </div>
+            <div class="token-group">
+              <span class="token-label">Números</span>
+              @for (t of tokenPalette.numbers; track t) {
+                <button type="button" class="token-chip token-chip--num" (click)="insertToken(t)">{{ t }}</button>
+              }
+            </div>
+            <div class="token-group">
+              <button type="button" class="token-tool" (click)="deleteLastToken()" aria-label="Borrar la última pieza">⌫ Borrar</button>
+              <button type="button" class="token-tool" (click)="clearExpression()" aria-label="Borrar toda la fórmula">Limpiar</button>
+            </div>
           </div>
 
           <!-- Editor estructurado: solo la línea 3 es editable -->
@@ -205,7 +223,11 @@
               <span class="line-num" aria-hidden="true">2</span>
               <span><span class="code-fn">def</span> <span class="code-var">volumen_prisma</span>(<span class="code-var">largo</span>, <span class="code-var">ancho</span>, <span class="code-var">alto</span>):</span>
             </div>
-            <div class="code-line code-line--editable">
+            <div
+              class="code-line code-line--editable"
+              [class.needs-attention]="!areaExpression"
+              [class.just-inserted]="insertPulse"
+            >
               <span class="line-num" aria-hidden="true">3</span>
               <span class="editable-prefix">&nbsp;&nbsp;&nbsp;&nbsp;<span class="code-fn">return</span>&nbsp;</span>
               <input
@@ -214,12 +236,15 @@
                 class="editable-code-input"
                 [(ngModel)]="areaExpression"
                 (keydown.enter)="runCode()"
-                placeholder="escribe o inserta aquí..."
+                placeholder="usa largo, ancho y alto"
                 spellcheck="false"
                 autocomplete="off"
                 autocapitalize="off"
                 aria-label="Zona editable para lo que devuelve la función"
               />
+              @if (!areaExpression) {
+                <span class="edit-badge" aria-hidden="true">✏️ Tu turno</span>
+              }
             </div>
             <div class="code-line code-line--readonly">
               <span class="line-num" aria-hidden="true">4</span>
@@ -228,8 +253,20 @@
           </div>
 
           <small class="editor-lock-note">
-            🔒 Solo puedes insertar código en la línea 3 (después de <code>return</code>).
+            🔒 Solo puedes escribir en la línea 3 (la marcada con ✏️).
           </small>
+
+          <div class="expr-preview" aria-live="polite">
+            @if (areaExpression.trim()) {
+              <span class="expr-label">Tu fórmula:</span>
+              @for (tk of exprTokens; track $index) {
+                <span [class]="'expr-token expr-token--' + tk.kind">{{ tk.text }}</span>
+              }
+            }
+          </div>
+          @if (liveHint) {
+            <p class="live-hint" role="status">⚠️ {{ liveHint }}</p>
+          }
         </div>
       </div>
 

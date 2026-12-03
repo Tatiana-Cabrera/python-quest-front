@@ -457,3 +457,17 @@
   color: #fca5a5;
   font-size: 0.82rem;
 }
+
+.survey-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  padding: 0.6rem 0.9rem;
+  border-radius: var(--pq-radius-sm);
+  background: rgba(0, 210, 255, 0.08);
+  border-left: 3px solid var(--pq-cyan);
+  color: var(--pq-text-main);
+  font-size: 0.84rem;
+}

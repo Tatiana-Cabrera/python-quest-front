@@ -15,13 +15,12 @@ export const RETO_CUATRO_CONFIG: RetoConfig = {
   target: 60,
   tolerance: 0.001,
 
-  snippets: [
-    { label: 'largo * ancho * alto', value: 'largo * ancho * alto' },
-    { label: 'largo + ancho + alto', value: 'largo + ancho + alto' },
-    { label: 'largo * ancho', value: 'largo * ancho' },
-    { label: '(largo + ancho) * alto', value: '(largo + ancho) * alto' },
-    { label: 'largo ** 3', value: 'largo ** 3' }
-  ],
+  // Teclado asistido: el alumno arma la fórmula pieza por pieza (variables, operadores y números)
+  tokens: {
+    variables: ['largo', 'ancho', 'alto'],
+    operators: ['*', '+', '**', '(', ')'],
+    numbers: ['2', '3']
+  },
 
   knownWrong: [
     {
@@ -59,9 +58,9 @@ export const RETO_CUATRO_CONFIG: RetoConfig = {
       consoleMsg: 'Resultado correcto, pero solo con 4, 3 y 5.',
       tip: 'Tu expresión da 60 con estos números, pero no usa las variables "largo", "ancho" y "alto" de la función, así que fallaría con otro cofre. Prueba con "largo * ancho * alto".'
     },
-    wrongResult: (value) => ({
-      consoleMsg: `${value} (Resultado obtenido fuera de los bloques esperados)`,
-      tip: 'Tu código no coincide con ninguno de los bloques de la misión. Recuerda: volumen del prisma = largo × ancho × alto. En Python: "largo * ancho * alto". Debe dar 60.'
+    wrongResult: (value, target) => ({
+      consoleMsg: `Tu resultado fue ${value}, pero necesitamos ${target}.`,
+      tip: 'Recuerda: el volumen del prisma es largo × ancho × alto. Usa las tres variables de la función.'
     }),
     invalid: (raw) => ({
       consoleMsg: `Error en la expresión: "${raw}".`,

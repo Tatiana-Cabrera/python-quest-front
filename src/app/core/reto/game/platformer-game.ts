@@ -1,5 +1,5 @@
 import { BaseGame, CANVAS_H, CANVAS_W, GameAction } from './reto-game';
-import { drawBackdrop, drawChest, drawMage, drawStonePlatform } from './draw-utils';
+import { Spark, burst, clamp, drawBackdrop, drawChest, drawMage, drawStonePlatform, updateAndDrawSparks } from './draw-utils';
 
 export interface PlatformerParams {
   bgTop: string;
@@ -25,6 +25,7 @@ export class PlatformerGame extends BaseGame {
   private readonly floorY = 178;
   private player = { x: 48, y: 142, width: 26, height: 36, vx: 0, vy: 0, onGround: true, facingRight: true };
   private gems: Gem[] = [];
+  private sparks: Spark[] = [];
 
   constructor(private readonly p: PlatformerParams) {
     super();
@@ -41,6 +42,24 @@ export class PlatformerGame extends BaseGame {
 
   private get collected(): number {
     return this.gems.filter((g) => g.collected).length;
+  }
+
+  /** Partículas: brotan al crecer la energía y estallan a lo largo del puente al activarlo. */
+  override sync(energyPercent: number, unlocked: boolean): void {
+    const grew = energyPercent > this.energy;
+    const justUnlocked = unlocked && !this.unlocked;
+    super.sync(energyPercent, unlocked);
+
+    const { gapStartX, gapWidth } = this.p;
+    if (grew) {
+      const builtX = gapStartX + (clamp(energyPercent, 0, 100) / 100) * gapWidth;
+      burst(this.sparks, builtX, this.floorY + 6, this.p.build, 8);
+    }
+    if (justUnlocked) {
+      for (let x = gapStartX + 13; x < gapStartX + gapWidth; x += 26) {
+        burst(this.sparks, x, this.floorY + 4, this.p.build, 6);
+      }
+    }
   }
 
   reset(): void {
@@ -89,6 +108,7 @@ export class PlatformerGame extends BaseGame {
       if (gem.collected) continue;
       if (Math.hypot(pl.x + pl.width / 2 - gem.x, pl.y + pl.height / 2 - gem.y) < 24) {
         gem.collected = true;
+        burst(this.sparks, gem.x, gem.y, this.p.gem, 12);
       }
     }
 
@@ -127,6 +147,7 @@ export class PlatformerGame extends BaseGame {
 
     drawChest(ctx, p.chestX, this.floorY - 34, this.phase === 'won');
     drawMage(ctx, this.player.x, this.player.y, this.player.facingRight);
+    updateAndDrawSparks(ctx, this.sparks);
   }
 
   /** El puente se construye con bloques según la energía de la barra. */

@@ -15,13 +15,12 @@ export const RETO_UNO_CONFIG: RetoConfig = {
   target: 100,
   tolerance: 0.001,
 
-  snippets: [
-    { label: 'lado * lado', value: 'lado * lado' },
-    { label: 'lado ** 2', value: 'lado ** 2' },
-    { label: 'lado + lado', value: 'lado + lado' },
-    { label: 'lado * 4', value: 'lado * 4' },
-    { label: 'print(area)', value: 'print(area)' }
-  ],
+  // Teclado asistido: el alumno arma la fórmula pieza por pieza (variables, operadores y números)
+  tokens: {
+    variables: ['lado'],
+    operators: ['*', '**', '+', '-'],
+    numbers: ['2', '4']
+  },
 
   knownWrong: [
     {
@@ -53,9 +52,9 @@ export const RETO_UNO_CONFIG: RetoConfig = {
       consoleMsg: 'Resultado correcto, pero solo con lado = 10.',
       tip: 'Tu expresión da 100 con lado = 10, pero no usa la fórmula con la variable "lado", así que fallaría con otro cuadrado. Prueba con "lado * lado" o "lado ** 2".'
     },
-    wrongResult: (value) => ({
-      consoleMsg: `${value} (Resultado obtenido fuera de los bloques esperados)`,
-      tip: 'Tu código no coincide con ninguno de los bloques de la misión. La acción que buscamos es calcular el área del cuadrado usando la variable "lado": multiplicar el lado por sí mismo ("lado * lado") o elevarlo al cuadrado ("lado ** 2") para obtener los 100 puntos de energía del puente.'
+    wrongResult: (value, target) => ({
+      consoleMsg: `Tu resultado fue ${value}, pero necesitamos ${target}.`,
+      tip: 'Recuerda: el área del cuadrado es lado × lado. Usa la variable "lado" en tu fórmula.'
     }),
     invalid: (raw) => ({
       consoleMsg: `Error en la expresión: "${raw}".`,

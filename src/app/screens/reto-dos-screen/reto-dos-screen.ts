@@ -15,13 +15,12 @@ export const RETO_DOS_CONFIG: RetoConfig = {
   target: 48,
   tolerance: 0.001,
 
-  snippets: [
-    { label: '(base * altura) / 2', value: '(base * altura) / 2' },
-    { label: 'base * altura / 2', value: 'base * altura / 2' },
-    { label: 'base * altura', value: 'base * altura' },
-    { label: 'base + altura', value: 'base + altura' },
-    { label: '(base + altura) / 2', value: '(base + altura) / 2' }
-  ],
+  // Teclado asistido: el alumno arma la fórmula pieza por pieza (variables, operadores y números)
+  tokens: {
+    variables: ['base', 'altura'],
+    operators: ['*', '/', '+', '(', ')'],
+    numbers: ['2', '4']
+  },
 
   knownWrong: [
     {
@@ -59,9 +58,9 @@ export const RETO_DOS_CONFIG: RetoConfig = {
       consoleMsg: 'Resultado correcto, pero solo con base = 12 y altura = 8.',
       tip: 'Tu expresión da 48 con estos números, pero no usa la fórmula con las variables "base" y "altura", así que fallaría con otro triángulo. Prueba con "(base * altura) / 2".'
     },
-    wrongResult: (value) => ({
-      consoleMsg: `${value} (Resultado obtenido fuera de los bloques esperados)`,
-      tip: 'Tu código no coincide con ninguno de los bloques de la misión. Recuerda: el área del triángulo es (base × altura) ÷ 2. En Python: "(base * altura) / 2". Debe dar 48.'
+    wrongResult: (value, target) => ({
+      consoleMsg: `Tu resultado fue ${value}, pero necesitamos ${target}.`,
+      tip: 'Recuerda: el área del triángulo es (base × altura) ÷ 2. Usa las variables "base" y "altura".'
     }),
     invalid: (raw) => ({
       consoleMsg: `Error en la expresión: "${raw}".`,

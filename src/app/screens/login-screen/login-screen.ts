@@ -1,6 +1,7 @@
-import { Component, inject } from '@angular/core';
+import { ChangeDetectorRef, Component, inject } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
+import { AuthService } from '../../core/auth/auth.service';
 
 @Component({
   selector: 'app-login',
@@ -11,8 +12,11 @@ import { Router, RouterLink } from '@angular/router';
 export class LoginScreen {
   private fb = inject(FormBuilder);
   private router = inject(Router);
+  private auth = inject(AuthService);
+  private cdr = inject(ChangeDetectorRef);
 
   errorMessage = '';
+  private submitting = false;
   showPassword = false;
   usernameCharWarning = false;
   passwordCharWarning = false;
@@ -69,7 +73,7 @@ export class LoginScreen {
     }
   }
 
-  onSubmit(): void {
+  async onSubmit(): Promise<void> {
     this.errorMessage = '';
 
     if (this.loginForm.invalid) {
@@ -77,11 +81,18 @@ export class LoginScreen {
       this.errorMessage = 'Revisa los campos marcados antes de iniciar sesión.';
       return;
     }
+    if (this.submitting) return;
 
+    this.submitting = true;
     const { username, password } = this.loginForm.getRawValue();
-    console.log('Iniciando sesión con:', { username, password });
+    const result = await this.auth.login(username, password);
+    this.submitting = false;
 
-    // Aquí conectarás tu servicio de autenticación.
-    this.router.navigate(['/menu']);
+    if (result.ok) {
+      this.router.navigate(['/menu']);
+    } else {
+      this.errorMessage = result.error;
+      this.cdr.markForCheck();
+    }
   }
 }

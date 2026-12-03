@@ -21,6 +21,11 @@
       </div>
 
       <div class="stat-pill">
+        <span aria-hidden="true">{{ player.avatar }}</span>
+        <strong>{{ player.username }}</strong>
+      </div>
+
+      <div class="stat-pill">
         <span aria-hidden="true">🔥</span>
         <span>Racha: <strong>{{ player.streak }} {{ player.streak === 1 ? 'día' : 'días' }}</strong></span>
       </div>
@@ -60,6 +65,13 @@
       <span>Tu Perfil</span>
     </button>
   </nav>
+
+  @if (showSurveyBanner) {
+    <div class="survey-banner">
+      <span>¿Nos cuentas cómo te fue? Son solo 3 preguntas (30 segundos).</span>
+      <button type="button" class="pq-btn pq-btn--secondary" (click)="showSurveyModal = true">📋 Responder</button>
+    </div>
+  }
 
   @if (syncError) {
     <p class="sync-warning" role="alert">
@@ -209,4 +221,8 @@
 
 @if (showProfileModal) {
   <app-perfil-modal (closed)="showProfileModal = false" />
+}
+
+@if (showSurveyModal) {
+  <app-encuesta-modal (closed)="showSurveyModal = false" />
 }

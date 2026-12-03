@@ -1,8 +1,13 @@
 import { RetoGame } from './game/reto-game';
 
-export interface Snippet {
-  label: string;
-  value: string;
+/**
+ * Piezas del teclado asistido. El alumno arma la fórmula pieza por pieza (en vez de insertar
+ * la fórmula completa), con un color por tipo: variables, operadores y números.
+ */
+export interface TokenPalette {
+  variables: string[];
+  operators: string[];
+  numbers: string[];
 }
 
 export interface MessagePair {
@@ -33,7 +38,7 @@ export interface RetoConfig {
   target: number;
   tolerance: number;
 
-  snippets: Snippet[];
+  tokens: TokenPalette;
   knownWrong: KnownWrong[];
 
   messages: {
@@ -41,7 +46,7 @@ export interface RetoConfig {
     /** Da el resultado correcto, pero solo con estos números (no usa la fórmula). */
     notGeneral: MessagePair;
     /** Resultado numérico distinto del esperado. */
-    wrongResult: (value: string) => MessagePair;
+    wrongResult: (value: string, target: string) => MessagePair;
     /** La expresión no se pudo interpretar. */
     invalid: (raw: string) => MessagePair;
     /** Retroalimentación al acertar, según la forma escrita. */

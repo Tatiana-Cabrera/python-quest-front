@@ -39,16 +39,15 @@
 
         <!-- Pergamino de instrucciones -->
         <div class="pq-mission-scroll">
-          <p><strong>¡Los portales están apagados!</strong></p>
-          <p class="mt-sm">
-            Para encenderlos calcula el área de un círculo de
-            <span class="highlight">radio = 5</span> con la constante <span class="highlight">pi = 3.1416</span>.
-          </p>
-          <ol class="steps-list">
-            <li>Usa las variables <span class="code-inline">pi</span> y <span class="code-inline">radio</span> (ya definidas).</li>
-            <li>Calcula el área del círculo en la línea 4 (<span class="code-inline">area = ...</span>). Para elevar al cuadrado usa <span class="code-inline">** 2</span>.</li>
-            <li>Con los portales abiertos, párate frente a uno y pulsa <span class="code-inline">ESPACIO</span>: cada portal te lleva a la plataforma de su mismo color. ¡Llega a la verde!</li>
-          </ol>
+          <p class="mission-goal">Los portales están apagados: calcula el área del círculo (<span class="highlight">radio = 5</span>, <span class="highlight">pi = 3.1416</span>) para abrirlos.</p>
+          <details class="mission-steps" (toggle)="onStepsToggle($event)">
+            <summary>📖 Ver paso a paso</summary>
+            <ol class="steps-list">
+              <li>Usa las variables <span class="code-inline">pi</span> y <span class="code-inline">radio</span> (ya definidas).</li>
+              <li>Calcula el área del círculo en la línea 4 (<span class="code-inline">area = ...</span>). Para elevar al cuadrado usa <span class="code-inline">** 2</span>.</li>
+              <li>Con los portales abiertos, párate frente a uno y pulsa <span class="code-inline">ESPACIO</span>: cada portal te lleva a la plataforma de su mismo color. ¡Llega a la verde!</li>
+            </ol>
+          </details>
         </div>
 
         <!-- Recompensa -->
@@ -109,6 +108,9 @@
           <!-- Lienzo 2D interactivo -->
           <div class="canvas-wrapper">
             <canvas #gameCanvas width="560" height="230" aria-label="Videojuego 2D: usa los portales de colores para llegar a la plataforma verde y abrir el cofre" (pointerdown)="onCanvasPointer($event)"></canvas>
+            @for (t of toasts; track t.id) {
+              <div class="floating-toast" [class.floating-toast--xp]="t.kind === 'xp'" role="status">{{ t.text }}</div>
+            }
 
             @if (gameWon && victory) {
               <div class="victory-overlay">
@@ -185,14 +187,30 @@
             <button type="button" class="reset-code-btn" (click)="resetCode()">↺ Reiniciar</button>
           </div>
 
-          <!-- Teclado asistido HCI (inserta bloques en la zona editable) -->
-          <div class="snippet-bar" aria-label="Teclado asistido de Python">
-            <span class="snippet-label">Insertar bloque:</span>
-            @for (chip of codeSnippets; track chip.label) {
-              <button type="button" class="snippet-chip" (click)="insertSnippet(chip.value)">
-                {{ chip.label }}
-              </button>
-            }
+          <!-- Teclado asistido por piezas: variables, operadores y números -->
+          <div class="token-bar" role="group" aria-label="Teclado asistido: arma tu fórmula pieza por pieza">
+            <div class="token-group">
+              <span class="token-label">Variables</span>
+              @for (t of tokenPalette.variables; track t) {
+                <button type="button" class="token-chip token-chip--var" (click)="insertToken(t)">{{ t }}</button>
+              }
+            </div>
+            <div class="token-group">
+              <span class="token-label">Operadores</span>
+              @for (t of tokenPalette.operators; track t) {
+                <button type="button" class="token-chip token-chip--op" (click)="insertToken(t)">{{ t }}</button>
+              }
+            </div>
+            <div class="token-group">
+              <span class="token-label">Números</span>
+              @for (t of tokenPalette.numbers; track t) {
+                <button type="button" class="token-chip token-chip--num" (click)="insertToken(t)">{{ t }}</button>
+              }
+            </div>
+            <div class="token-group">
+              <button type="button" class="token-tool" (click)="deleteLastToken()" aria-label="Borrar la última pieza">⌫ Borrar</button>
+              <button type="button" class="token-tool" (click)="clearExpression()" aria-label="Borrar toda la fórmula">Limpiar</button>
+            </div>
           </div>
 
           <!-- Editor estructurado: solo la línea 4 es editable -->
@@ -209,7 +227,11 @@
               <span class="line-num" aria-hidden="true">3</span>
               <span><span class="code-var">radio</span> = <span class="code-num">5</span></span>
             </div>
-            <div class="code-line code-line--editable">
+            <div
+              class="code-line code-line--editable"
+              [class.needs-attention]="!areaExpression"
+              [class.just-inserted]="insertPulse"
+            >
               <span class="line-num" aria-hidden="true">4</span>
               <span class="editable-prefix"><span class="code-var">area</span> = </span>
               <input
@@ -218,12 +240,15 @@
                 class="editable-code-input"
                 [(ngModel)]="areaExpression"
                 (keydown.enter)="runCode()"
-                placeholder="escribe o inserta aquí..."
+                placeholder="usa pi y radio"
                 spellcheck="false"
                 autocomplete="off"
                 autocapitalize="off"
                 aria-label="Zona editable para calcular la variable area"
               />
+              @if (!areaExpression) {
+                <span class="edit-badge" aria-hidden="true">✏️ Tu turno</span>
+              }
             </div>
             <div class="code-line code-line--readonly">
               <span class="line-num" aria-hidden="true">5</span>
@@ -232,8 +257,20 @@
           </div>
 
           <small class="editor-lock-note">
-            🔒 Solo puedes insertar código en la línea 4 (después de <code>area =</code>).
+            🔒 Solo puedes escribir en la línea 4 (la marcada con ✏️).
           </small>
+
+          <div class="expr-preview" aria-live="polite">
+            @if (areaExpression.trim()) {
+              <span class="expr-label">Tu fórmula:</span>
+              @for (tk of exprTokens; track $index) {
+                <span [class]="'expr-token expr-token--' + tk.kind">{{ tk.text }}</span>
+              }
+            }
+          </div>
+          @if (liveHint) {
+            <p class="live-hint" role="status">⚠️ {{ liveHint }}</p>
+          }
         </div>
       </div>
 

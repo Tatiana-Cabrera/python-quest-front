@@ -15,13 +15,12 @@ export const RETO_TRES_CONFIG: RetoConfig = {
   target: 78.54,
   tolerance: 0.01,
 
-  snippets: [
-    { label: 'pi * radio ** 2', value: 'pi * radio ** 2' },
-    { label: 'pi * radio * radio', value: 'pi * radio * radio' },
-    { label: '2 * pi * radio', value: '2 * pi * radio' },
-    { label: 'pi * radio', value: 'pi * radio' },
-    { label: 'radio ** 2', value: 'radio ** 2' }
-  ],
+  // Teclado asistido: el alumno arma la fórmula pieza por pieza (variables, operadores y números)
+  tokens: {
+    variables: ['pi', 'radio'],
+    operators: ['*', '**', '+', '(', ')'],
+    numbers: ['2', '3']
+  },
 
   knownWrong: [
     {
@@ -59,9 +58,9 @@ export const RETO_TRES_CONFIG: RetoConfig = {
       consoleMsg: 'Resultado correcto, pero solo con radio = 5.',
       tip: 'Tu expresión da 78.54 con radio = 5, pero no usa la fórmula con las variables "pi" y "radio", así que fallaría con otro círculo. Prueba con "pi * radio ** 2".'
     },
-    wrongResult: (value) => ({
-      consoleMsg: `${value} (Resultado obtenido fuera de los bloques esperados)`,
-      tip: 'Tu código no coincide con ninguno de los bloques de la misión. Recuerda: área del círculo = π × radio². En Python: "pi * radio ** 2". Debe dar 78.54. Si escribiste 3.14 a mano, usa mejor la variable "pi".'
+    wrongResult: (value, target) => ({
+      consoleMsg: `Tu resultado fue ${value}, pero necesitamos ${target}.`,
+      tip: 'Recuerda: el área del círculo es π × radio². Usa "pi" y "radio" (el cuadrado se escribe ** 2).'
     }),
     invalid: (raw) => ({
       consoleMsg: `Error en la expresión: "${raw}".`,

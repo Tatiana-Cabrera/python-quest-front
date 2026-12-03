@@ -13,8 +13,25 @@ import {
 import { isPlatformBrowser } from '@angular/common';
 import { MISSIONS, MissionDef, missionById } from '../progress/missions.catalog';
 import { CompletionResult, ProgressService } from '../progress/progress.service';
+import { MetricsService, RunKind } from '../metrics/metrics.service';
 import { CANVAS_H, CANVAS_W, GameAction, GamePhase, RetoGame } from './game/reto-game';
 import { MessagePair, RetoConfig } from './reto-config';
+
+export type TokenKind = 'var' | 'op' | 'num' | 'unknown';
+
+export interface ExprToken {
+  text: string;
+  kind: TokenKind;
+}
+
+export interface Toast {
+  id: number;
+  text: string;
+  kind: 'ok' | 'xp';
+}
+
+/** Rompe una expresión en piezas: números, palabras, operadores (** incluido) y paréntesis. */
+const TOKEN_REGEX = /\*\*|\d+(?:\.\d+)?|[a-zA-Z_]\w*|[+\-*/()]/g;
 
 /**
  * Motor común de los 5 retos: editor con una línea editable, evaluador seguro, pistas,
@@ -32,6 +49,7 @@ export abstract class RetoBase implements OnInit, AfterViewInit, OnDestroy {
   @ViewChild('codeInput') codeInputRef!: ElementRef<HTMLInputElement>;
 
   private readonly progress = inject(ProgressService);
+  private readonly metrics = inject(MetricsService);
   private readonly cdr = inject(ChangeDetectorRef);
   private readonly isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
 
@@ -65,6 +83,13 @@ export abstract class RetoBase implements OnInit, AfterViewInit, OnDestroy {
   /** Resultado de la última victoria (para el cartel de misión completada). */
   victory: CompletionResult | null = null;
 
+  /** Avisos flotantes ("¡Hechizo correcto!", "+150 XP"). Máximo uno a la vez. */
+  toasts: Toast[] = [];
+  private toastId = 0;
+
+  /** Se enciende un instante al insertar una pieza (microinteracción del teclado asistido). */
+  insertPulse = false;
+
   private readonly keyMap: Record<string, GameAction> = {
     ArrowLeft: 'left',
     KeyA: 'left',
@@ -79,8 +104,55 @@ export abstract class RetoBase implements OnInit, AfterViewInit, OnDestroy {
 
   // ------------------------------------------------------------ getters UI
 
-  get codeSnippets() {
-    return this.cfg.snippets;
+  get tokenPalette() {
+    return this.cfg.tokens;
+  }
+
+  /** La expresión escrita, dividida en piezas con su tipo (para colorearla). */
+  get exprTokens(): ExprToken[] {
+    const names = Object.keys(this.cfg.vars);
+    return (this.areaExpression.match(TOKEN_REGEX) ?? []).map((text) => ({
+      text,
+      kind: /^\d/.test(text)
+        ? 'num'
+        : /^[a-zA-Z_]/.test(text)
+          ? names.includes(text)
+            ? 'var'
+            : 'unknown'
+          : 'op'
+    }));
+  }
+
+  /**
+   * Validación en tiempo real (antes de ejecutar): avisa de errores evidentes con un mensaje amable.
+   * Principio de IHC "prevención de errores".
+   */
+  get liveHint(): string | null {
+    const raw = this.areaExpression.trim();
+    if (!raw) return null;
+
+    const tokens = this.exprTokens;
+    const unknown = tokens.find((t) => t.kind === 'unknown');
+    if (unknown) {
+      return `No conozco "${unknown.text}". Tus variables son: ${this.variableList()}.`;
+    }
+
+    const open = (raw.match(/\(/g) ?? []).length;
+    const close = (raw.match(/\)/g) ?? []).length;
+    if (open > close) return 'Falta cerrar un paréntesis ")".';
+    if (close > open) return 'Hay un paréntesis ")" de más.';
+
+    if (/[+\-*/]\s*$/.test(raw)) return 'La fórmula termina en un operador: falta un valor al final.';
+
+    if (!tokens.some((t) => t.kind === 'var') && /^[0-9+\-*/().\s]+$/.test(raw)) {
+      return `Solo escribiste números. Usa tus variables (${this.variableList()}) para que la fórmula sirva con cualquier medida.`;
+    }
+    return null;
+  }
+
+  private variableList(): string {
+    const names = Object.keys(this.cfg.vars);
+    return names.length > 1 ? `${names.slice(0, -1).join(', ')} y ${names[names.length - 1]}` : names.join('');
   }
 
   get energyBarPercent(): number {
@@ -132,6 +204,7 @@ export abstract class RetoBase implements OnInit, AfterViewInit, OnDestroy {
   ngOnInit(): void {
     this.companionTip = this.cfg.tips.initial;
     this.game = this.cfg.createGame();
+    this.metrics.startVisit(this.cfg.missionId);
   }
 
   ngAfterViewInit(): void {
@@ -166,8 +239,16 @@ export abstract class RetoBase implements OnInit, AfterViewInit, OnDestroy {
 
   openHelpModal(): void {
     this.showHelpModal = true;
+    this.metrics.recordHelp(this.cfg.missionId);
     if (this.activeHint === 0) {
       this.activeHint = 1;
+    }
+  }
+
+  /** El paso a paso es un <details> plegable: abrirlo cuenta como pedir ayuda. */
+  onStepsToggle(event: Event): void {
+    if ((event.target as HTMLDetailsElement).open) {
+      this.metrics.recordHelp(this.cfg.missionId);
     }
   }
 
@@ -177,6 +258,7 @@ export abstract class RetoBase implements OnInit, AfterViewInit, OnDestroy {
 
   toggleHint(level: number): void {
     this.activeHint = this.activeHint === level ? 0 : level;
+    if (this.activeHint === level) this.metrics.recordHelp(this.cfg.missionId);
   }
 
   resetCode(): void {
@@ -191,10 +273,47 @@ export abstract class RetoBase implements OnInit, AfterViewInit, OnDestroy {
     this.focusCodeInput();
   }
 
-  insertSnippet(snippet: string): void {
-    // Inserta el bloque directamente en la única zona editable
-    this.areaExpression = snippet;
+  /** Agrega una pieza (variable, operador o número) al final de la fórmula. */
+  insertToken(token: string): void {
+    this.areaExpression = (this.areaExpression.trim() + ' ' + token).trim();
+    this.metrics.recordAssist(this.cfg.missionId);
+    this.pulseInsert();
     this.focusCodeInput();
+  }
+
+  /** Borra la última pieza de la fórmula. */
+  deleteLastToken(): void {
+    const pieces = this.areaExpression.match(TOKEN_REGEX) ?? [];
+    this.areaExpression = pieces.slice(0, -1).join(' ');
+    this.focusCodeInput();
+  }
+
+  clearExpression(): void {
+    this.areaExpression = '';
+    this.focusCodeInput();
+  }
+
+  private pulseInsert(): void {
+    this.insertPulse = true;
+    this.cdr.markForCheck();
+    if (this.isBrowser) {
+      setTimeout(() => {
+        this.insertPulse = false;
+        this.cdr.markForCheck();
+      }, 350);
+    }
+  }
+
+  private showToast(text: string, kind: Toast['kind']): void {
+    this.toasts = [{ id: ++this.toastId, text, kind }];
+    this.cdr.markForCheck();
+    if (this.isBrowser) {
+      const id = this.toastId;
+      setTimeout(() => {
+        this.toasts = this.toasts.filter((t) => t.id !== id);
+        this.cdr.markForCheck();
+      }, 1900);
+    }
   }
 
   // ------------------------------------------------------------ evaluador
@@ -212,7 +331,20 @@ export abstract class RetoBase implements OnInit, AfterViewInit, OnDestroy {
       return;
     }
 
-    // 1. Errores frecuentes conocidos: se explica qué hace cada bloque
+    // 1. Solo números (sin variables): error de comprensión frecuente en las pruebas con usuarios
+    if (/^[0-9+\-*/().\s]+$/.test(raw) && !Object.keys(this.cfg.vars).some((k) => new RegExp('\\b' + k + '\\b').test(raw))) {
+      this.energyValue = 0;
+      this.setError(
+        {
+          consoleMsg: `Escribiste solo números (${raw}).`,
+          tip: `Un número fijo solo sirve para este caso. Usa tus variables (${this.variableList()}) para que la fórmula funcione con cualquier medida.`
+        },
+        'constant'
+      );
+      return;
+    }
+
+    // 2. Errores frecuentes conocidos: se explica qué hace cada bloque
     const known = knownWrong.find((w) => w.forms.includes(normalized));
     if (known) {
       this.energyValue = known.energy;
@@ -220,7 +352,7 @@ export abstract class RetoBase implements OnInit, AfterViewInit, OnDestroy {
       return;
     }
 
-    // 2. Evaluar con los valores del reto
+    // 3. Evaluar con los valores del reto
     const evaluated = this.evalSimpleMath(raw, this.cfg.vars);
     if (evaluated === null) {
       this.energyValue = 0;
@@ -239,9 +371,9 @@ export abstract class RetoBase implements OnInit, AfterViewInit, OnDestroy {
       return;
     }
 
-    // 3. Resultado distinto: la energía refleja qué tan cerca estuvo (nunca llena la barra)
+    // 4. Resultado distinto: la energía refleja qué tan cerca estuvo (nunca llena la barra)
     this.energyValue = Math.max(0, Math.min(99, Math.round((evaluated / target) * 100)));
-    this.setError(messages.wrongResult(this.formatNumber(evaluated)));
+    this.setError(messages.wrongResult(this.formatNumber(evaluated), this.formatNumber(target)));
   }
 
   private handleSuccess(normalized: string, evaluated: number): void {
@@ -253,6 +385,8 @@ export abstract class RetoBase implements OnInit, AfterViewInit, OnDestroy {
     this.companionTip = this.cfg.tips.unlocked;
     this.gameUnlocked = true;
     if (wasLocked) this.restartGame();
+    this.metrics.recordRun(this.cfg.missionId, 'ok');
+    this.showToast('✨ ¡Hechizo correcto!', 'ok');
 
     // Que ningún botón con foco robe la tecla Espacio al juego
     if (this.isBrowser && document.activeElement instanceof HTMLElement) {
@@ -306,7 +440,8 @@ export abstract class RetoBase implements OnInit, AfterViewInit, OnDestroy {
     }
   }
 
-  private setError(pair: MessagePair): void {
+  private setError(pair: MessagePair, kind: RunKind = 'error'): void {
+    this.metrics.recordRun(this.cfg.missionId, kind);
     this.compileStatus = 'error';
     this.gameUnlocked = false;
     this.consoleOutput = pair.consoleMsg;
@@ -409,5 +544,8 @@ export abstract class RetoBase implements OnInit, AfterViewInit, OnDestroy {
       firstCompletion: false,
       unlockedMissionId: null
     };
+
+    this.metrics.recordCompletion(this.cfg.missionId, stars);
+    if (this.victory.xpGained > 0) this.showToast(`+${this.victory.xpGained} XP`, 'xp');
   }
 }

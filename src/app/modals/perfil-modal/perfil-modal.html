@@ -73,9 +73,14 @@
 
     <!-- Pie del modal -->
     <footer class="modal-footer">
-      <button type="button" class="pq-btn pq-btn--danger" (click)="resetProgress()">
-        ↺ Reiniciar progreso
-      </button>
+      <div class="footer-tools">
+        <button type="button" class="pq-btn pq-btn--secondary" (click)="exportData()">
+          ⬇ Descargar mis datos
+        </button>
+        <button type="button" class="pq-btn pq-btn--danger" (click)="resetProgress()">
+          ↺ Reiniciar progreso
+        </button>
+      </div>
       <button type="button" class="pq-btn pq-btn--primary" (click)="closeModal()">
         Continuar Aventura
       </button>

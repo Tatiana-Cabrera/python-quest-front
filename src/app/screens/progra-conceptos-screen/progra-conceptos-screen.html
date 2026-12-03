@@ -13,6 +13,7 @@
 
   <!-- Introducción breve con botón de globito para definir "Sintaxis" -->
   <section class="pq-panel pq-panel--neon-cyan intro-banner">
+    <div class="intro-banner__content">
       <h1 class="pq-section-header syntax-heading">
         <span>Guía rápida de hechizos (Sintaxis</span>
         <button
@@ -28,97 +29,266 @@
       </h1>
       <p class="intro-banner__text">
         En Python escribimos las órdenes en inglés, pero la lógica se piensa en español.
-        Usa esta guía sin penalización cada vez que necesites recordar cómo expresar un comando.
+        Explora cada tarjeta a tu ritmo y supera su prueba rápida sin penalización.
       </p>
+    </div>
 
-      <button
-        type="button"
-        class="pq-btn pq-btn--secondary dictionary-btn"
-        (click)="showDictionaryModal = true"
-        aria-haspopup="dialog"
-      >
-        🌐 Diccionario Puente Bilingüe
-      </button>
+    <button
+      type="button"
+      class="pq-btn pq-btn--secondary dictionary-btn"
+      (click)="showDictionaryModal = true"
+      aria-haspopup="dialog"
+    >
+      🌐 Diccionario Puente Bilingüe
+    </button>
   </section>
 
-  <!-- Tarjetas de conceptos fundamentales -->
-  <main class="concepts-grid right-col">
+  <!-- Barra de progreso y selector rápido de tarjetas -->
+  <section class="carousel-hud" aria-label="Progreso de conceptos">
+    <div class="hud-progress">
+      <div class="hud-progress__meta">
+        <span class="hud-progress__label">
+          Hechizos dominados: <strong>{{ masteredCount }} / {{ concepts.length }}</strong>
+        </span>
+        <span class="hud-progress__xp">⚡ {{ masteredCount * 25 }} XP</span>
+      </div>
+      <div
+        class="hud-progress__track"
+        role="progressbar"
+        [attr.aria-valuenow]="progressPercent"
+        aria-valuemin="0"
+        aria-valuemax="100"
+      >
+        <div class="hud-progress__fill" [style.width.%]="progressPercent"></div>
+      </div>
+    </div>
 
-    @for (item of concepts; track item.id) {
-      <article class="pq-panel pq-panel--neon-white concept-card ">
-        <div class="concept-card__header">
-          <h2 class="concept-card__title">{{ item.title }}</h2>
-          <code class="keyword-pill">{{ item.syntaxTag }}</code>
-        </div>
+    <nav class="carousel-tabs" aria-label="Seleccionar concepto">
+      @for (item of concepts; track item.id; let idx = $index) {
+        <button
+          type="button"
+          class="carousel-tab"
+          [class.is-active]="idx === currentIndex"
+          [class.is-mastered]="isConceptMastered(item)"
+          (click)="goToCard(idx)"
+          [attr.aria-current]="idx === currentIndex ? 'step' : null"
+        >
+          <span class="carousel-tab__icon" aria-hidden="true">
+            {{ isConceptMastered(item) ? '✓' : item.icon }}
+          </span>
+          <span class="carousel-tab__label">{{ item.shortLabel }}</span>
+        </button>
+      }
+    </nav>
+  </section>
 
-        <p class="concept-card__desc">{{ item.description }}</p>
+  <!-- Escenario del carrusel -->
+  <main
+    class="carousel-stage"
+    (touchstart)="onTouchStart($event)"
+    (touchend)="onTouchEnd($event)"
+  >
+    <!-- Flecha izquierda -->
+    <button
+      type="button"
+      class="carousel-nav-btn carousel-nav-btn--prev"
+      (click)="prevCard()"
+      aria-label="Tarjeta anterior"
+      title="Tarjeta anterior (←)"
+    >
+      ‹
+    </button>
 
-        @if (item.id === 'operadores') {
-          <button
-            type="button"
-            class="comments-bubble-btn"
-            (click)="showCommentsModal = true"
-            aria-haspopup="dialog"
-            title="¿Qué son los comentarios?"
-          >
-            💬 ¿Qué significa el # en el código? (Comentarios)
-          </button>
+    <!-- Tarjeta activa -->
+    @for (item of [currentConcept]; track item.id) {
+      <article
+        class="pq-panel pq-panel--neon-white concept-card"
+        [class.slide-in-next]="slideDirection === 'next'"
+        [class.slide-in-prev]="slideDirection === 'prev'"
+        [class.is-mastered-card]="isConceptMastered(item)"
+        [class.is-celebrating]="celebrationActive"
+      >
+        <!-- Estímulo visual: partículas y recompensa XP -->
+        @if (celebrationActive) {
+          <div class="celebration-layer" aria-hidden="true">
+            <div class="xp-burst-badge">✨ +25 XP · ¡Hechizo dominado!</div>
+            @for (p of celebrationParticles; track p.id) {
+              <span
+                class="spark-particle"
+                [style.--tx]="p.tx"
+                [style.--ty]="p.ty"
+                [style.--spark-color]="p.color"
+                [style.animation-delay]="p.delay"
+                [style.width]="p.size"
+                [style.height]="p.size"
+              ></span>
+            }
+          </div>
         }
 
-        <!-- Bloque de código -->
-        <div class="pq-code-editor concept-editor">
-          <div class="pq-code-editor__lines" aria-hidden="true">
-            @for (line of getCodeLines(item.code); track $index) {
-              <div>{{ $index + 1 }}</div>
+        <!-- Encabezado de la tarjeta -->
+        <div class="concept-card__header">
+          <div class="concept-card__title-group">
+            <span class="concept-card__step-badge">
+              {{ item.icon }} Tarjeta {{ currentIndex + 1 }} de {{ concepts.length }}
+            </span>
+            <h2 class="concept-card__title">{{ item.title }}</h2>
+          </div>
+
+          <div class="concept-card__badges">
+            <code class="keyword-pill">{{ item.syntaxTag }}</code>
+            @if (isConceptMastered(item)) {
+              <span class="mastered-pill">✓ Dominado</span>
             }
           </div>
-          <div class="pq-code-editor__content">{{ item.code }}</div>
         </div>
 
-        <!-- Salida esperada -->
-        <div class="pq-console concept-console">
-          <span class="pq-console__prompt">&gt; Salida:</span>
-          <div class="pq-console__success">✓ {{ item.output }}</div>
-        </div>
+        <!-- Cuerpo didáctico en 2 columnas -->
+        <div class="concept-card__body">
+          <!-- Columna izquierda: Explicación + Código + Salida + Tip -->
+          <div class="concept-card__learn">
+            <p class="concept-card__desc">{{ item.description }}</p>
 
-        <p class="concept-card__tip">
-          <strong>💡 Tip:</strong> {{ item.tip }}
-        </p>
-
-        <!-- Mini-prueba de comprensión -->
-        <div class="concept-quiz">
-          <p class="concept-quiz__question">🧪 Prueba rápida: {{ item.quiz.question }}</p>
-          <div class="concept-quiz__options">
-            @for (opt of item.quiz.options; track opt.label; let idx = $index) {
+            @if (item.id === 'operadores') {
               <button
                 type="button"
-                class="quiz-option-btn"
-                [class.is-selected]="item.quiz.selectedIndex === idx"
-                [class.is-correct]="item.quiz.selectedIndex === idx && opt.isCorrect"
-                [class.is-wrong]="item.quiz.selectedIndex === idx && !opt.isCorrect"
-                (click)="selectQuizOption(item, idx)"
+                class="comments-bubble-btn"
+                (click)="showCommentsModal = true"
+                aria-haspopup="dialog"
+                title="¿Qué son los comentarios?"
               >
-                <code>{{ opt.label }}</code>
+                💬 ¿Qué significa el # en el código? (Comentarios)
               </button>
             }
+
+            <div class="pq-code-editor concept-editor">
+              <div class="pq-code-editor__lines" aria-hidden="true">
+                @for (line of getCodeLines(item.code); track $index) {
+                  <div>{{ $index + 1 }}</div>
+                }
+              </div>
+              <div class="pq-code-editor__content">{{ item.code }}</div>
+            </div>
+
+            <div class="pq-console concept-console">
+              <span class="pq-console__prompt">&gt; Salida:</span>
+              <div class="pq-console__success">✓ {{ item.output }}</div>
+            </div>
+
+            <p class="concept-card__tip">
+              <strong>💡 Tip:</strong> {{ item.tip }}
+            </p>
           </div>
 
-          @if (item.quiz.selectedIndex !== null) {
-            <div
-              class="quiz-feedback"
-              [class.is-correct]="item.quiz.options[item.quiz.selectedIndex].isCorrect"
-              [class.is-wrong]="!item.quiz.options[item.quiz.selectedIndex].isCorrect"
-              role="status"
-            >
-              {{ item.quiz.options[item.quiz.selectedIndex].feedback }}
+          <!-- Columna derecha: Prueba rápida interactiva -->
+          <div class="concept-quiz">
+            <div class="concept-quiz__header">
+              <span class="concept-quiz__tag">🧪 PRUEBA RÁPIDA</span>
+              <p class="concept-quiz__question">{{ item.quiz.question }}</p>
             </div>
-          }
+
+            <div class="concept-quiz__options">
+              @for (opt of item.quiz.options; track opt.label; let idx = $index) {
+                <button
+                  type="button"
+                  class="quiz-option-btn"
+                  [class.is-selected]="item.quiz.selectedIndex === idx"
+                  [class.is-correct]="item.quiz.selectedIndex === idx && opt.isCorrect"
+                  [class.is-wrong]="item.quiz.selectedIndex === idx && !opt.isCorrect"
+                  (click)="selectQuizOption(item, idx)"
+                >
+                  <span class="quiz-option-btn__letter">{{ optionLetters[idx] }}</span>
+                  <code>{{ opt.label }}</code>
+                  @if (item.quiz.selectedIndex === idx && opt.isCorrect) {
+                    <span class="quiz-option-btn__status" aria-hidden="true">✓</span>
+                  }
+                  @if (item.quiz.selectedIndex === idx && !opt.isCorrect) {
+                    <span class="quiz-option-btn__status" aria-hidden="true">✕</span>
+                  }
+                </button>
+              }
+            </div>
+
+            @if (item.quiz.selectedIndex !== null) {
+              <div
+                class="quiz-feedback"
+                [class.is-correct]="item.quiz.options[item.quiz.selectedIndex].isCorrect"
+                [class.is-wrong]="!item.quiz.options[item.quiz.selectedIndex].isCorrect"
+                role="status"
+                aria-live="polite"
+              >
+                <p>{{ item.quiz.options[item.quiz.selectedIndex].feedback }}</p>
+
+                @if (item.quiz.options[item.quiz.selectedIndex].isCorrect && currentIndex < concepts.length - 1) {
+                  <button
+                    type="button"
+                    class="next-challenge-btn"
+                    (click)="nextCard()"
+                  >
+                    Siguiente hechizo →
+                  </button>
+                }
+              </div>
+            } @else {
+              <p class="concept-quiz__hint">
+                Elige una opción para comprobar si dominas este comando.
+              </p>
+            }
+          </div>
         </div>
       </article>
     }
-  </main>
-</div>
 
+    <!-- Flecha derecha -->
+    <button
+      type="button"
+      class="carousel-nav-btn carousel-nav-btn--next"
+      (click)="nextCard()"
+      aria-label="Siguiente tarjeta"
+      title="Siguiente tarjeta (→)"
+    >
+      ›
+    </button>
+  </main>
+
+  <!-- Controles inferiores (móvil + indicadores de puntos) -->
+  <footer class="carousel-footer">
+    <button type="button" class="pq-btn pq-btn--secondary footer-nav-btn" (click)="prevCard()">
+      ← Anterior
+    </button>
+
+    <div class="carousel-dots" role="tablist" aria-label="Indicador de tarjeta">
+      @for (item of concepts; track item.id; let idx = $index) {
+        <button
+          type="button"
+          class="carousel-dot"
+          [class.is-active]="idx === currentIndex"
+          [class.is-mastered]="isConceptMastered(item)"
+          (click)="goToCard(idx)"
+          [attr.aria-label]="'Ir a ' + item.title"
+        ></button>
+      }
+    </div>
+
+    <button type="button" class="pq-btn pq-btn--secondary footer-nav-btn" (click)="nextCard()">
+      Siguiente →
+    </button>
+  </footer>
+
+  <!-- Recompensa final al completar todas las pruebas -->
+  @if (allMastered) {
+    <section class="mastery-banner" role="status" aria-live="polite">
+      <div class="mastery-banner__text">
+        <span class="mastery-banner__trophy" aria-hidden="true">🏆</span>
+        <div>
+          <h3>¡Guía completada al 100%!</h3>
+          <p>Dominaste todos los comandos básicos de Python. Ya estás listo para tus misiones.</p>
+        </div>
+      </div>
+      <a routerLink="/menu" class="pq-btn mastery-banner__cta">Ir al mapa de misiones →</a>
+    </section>
+  }
+</div>
 
 <!-- MODALES (componentes independientes en src/app/modals) -->
 @if (showSyntaxModal) {

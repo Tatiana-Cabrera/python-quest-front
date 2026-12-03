@@ -13,6 +13,7 @@ import {
   emptyProgress
 } from './progress.model';
 import { ProgressRepository } from './progress.repository';
+import { AuthService } from '../auth/auth.service';
 
 /** Misión del catálogo + su estado actual para el jugador. */
 export interface MissionView extends MissionDef {
@@ -35,8 +36,11 @@ export interface CompletionResult {
 @Injectable({ providedIn: 'root' })
 export class ProgressService {
   private readonly repo = inject(ProgressRepository);
+  private readonly auth = inject(AuthService);
   private readonly state = signal<PlayerProgress>(emptyProgress());
-  private readonly loading: Promise<void>;
+  private loading: Promise<void> = Promise.resolve();
+  /** Descarta respuestas de cargas viejas si mientras tanto cambió el jugador. */
+  private loadSeq = 0;
 
   /** true si la última sincronización con el repositorio falló. */
   readonly syncError = signal(false);
@@ -67,11 +71,26 @@ export class ProgressService {
   readonly streak = computed(() => this.state().streak.count);
 
   constructor() {
-    this.loading = this.repo
+    this.loading = this.load();
+    // Al iniciar o cerrar sesión se cambia de jugador: se vuelve a cargar SU avance.
+    this.auth.onUserChange(() => this.reload());
+  }
+
+  /** Descarta el avance en pantalla y carga el del jugador actual (o vacío si no hay sesión). */
+  reload(): Promise<void> {
+    this.state.set(emptyProgress());
+    this.loading = this.load();
+    return this.loading;
+  }
+
+  private load(): Promise<void> {
+    const seq = ++this.loadSeq;
+    return this.repo
       .load()
       .then((loaded) => {
-        // Se FUSIONA (no se sobrescribe): si el jugador ya completó algo mientras
-        // el progreso guardado seguía cargando (backend lento), no se pierde nada.
+        if (seq !== this.loadSeq) return;
+        // Se FUSIONA (no se sobrescribe): si el jugador ya completó algo mientras el progreso
+        // guardado seguía cargando (backend lento), no se pierde nada.
         const hadLocalChanges = Object.keys(this.state().missions).length > 0;
         const merged = this.merge(this.normalize(loaded), this.state());
         this.state.set(merged);

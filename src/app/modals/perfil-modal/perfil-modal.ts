@@ -1,6 +1,9 @@
 import { Component, HostListener, computed, inject, output } from '@angular/core';
 import { DecimalPipe } from '@angular/common';
 import { ProgressService } from '../../core/progress/progress.service';
+import { AuthService } from '../../core/auth/auth.service';
+import { avatarIcon } from '../../core/auth/auth.model';
+import { MetricsService } from '../../core/metrics/metrics.service';
 
 export interface PlayerProfile {
   username: string;
@@ -31,11 +34,13 @@ interface AchievementItem {
 })
 export class PerfilModal {
   private readonly progress = inject(ProgressService);
+  private readonly auth = inject(AuthService);
+  private readonly metrics = inject(MetricsService);
 
   /** Perfil derivado del progreso real del jugador. */
   player = computed<PlayerProfile>(() => ({
-    username: 'Aventurero',
-    avatar: '🤖',
+    username: this.auth.user()?.username ?? 'Aventurero',
+    avatar: avatarIcon(this.auth.user()?.avatarId),
     rank: this.progress.rank(),
     level: this.progress.level(),
     xp: this.progress.xpInLevel(),
@@ -65,11 +70,24 @@ export class PerfilModal {
     return Math.round((p.xp / p.maxXp) * 100);
   }
 
+  /** Descarga las métricas de uso del jugador (para analizar las pruebas con usuarios). */
+  exportData(): void {
+    if (typeof document === 'undefined') return;
+    const csv = '\ufeff' + this.metrics.toCsv();
+    const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `python-quest-${(this.auth.username ?? 'jugador').toLowerCase()}.csv`;
+    link.click();
+    URL.revokeObjectURL(url);
+  }
+
   /** Borra el progreso (útil para repetir la prueba desde cero). */
   resetProgress(): void {
     const confirmed = typeof window !== 'undefined' ? window.confirm('¿Reiniciar todo tu progreso? Esta acción no se puede deshacer.') : false;
     if (confirmed) {
       this.progress.reset();
+      this.metrics.reset();
     }
   }
 

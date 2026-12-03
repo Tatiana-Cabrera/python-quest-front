@@ -1,12 +1,8 @@
-import { Component, HostListener, inject } from '@angular/core';
+import { ChangeDetectorRef, Component, HostListener, inject } from '@angular/core';
 import { AbstractControl, FormBuilder, ReactiveFormsModule, ValidationErrors, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
-
-interface AvatarOption {
-  id: string;
-  name: string;
-  icon: string;
-}
+import { AVATARS } from '../../core/auth/auth.model';
+import { AuthService } from '../../core/auth/auth.service';
 
 @Component({
   selector: 'app-registro',
@@ -17,6 +13,9 @@ interface AvatarOption {
 export class RegistroScreen {
   private fb = inject(FormBuilder);
   private router = inject(Router);
+  private auth = inject(AuthService);
+  private cdr = inject(ChangeDetectorRef);
+  private submitting = false;
 
   showPassword = false;
   showConfirmPassword = false;
@@ -30,11 +29,7 @@ export class RegistroScreen {
   private readonly usernameAllowedRegex = /^[a-zA-Z0-9_]+$/;
   private readonly passwordAllowedRegex = /^[a-zA-Z0-9!@#$%^&*._-]+$/;
 
-  avatars: AvatarOption[] = [
-    { id: 'bot', name: 'CiberBot', icon: '🤖' },
-    { id: 'mage', name: 'Mago', icon: '🧙‍♂️' },
-    { id: 'knight', name: 'Paladín', icon: '🛡️' }
-  ];
+  avatars = AVATARS;
 
   registroForm = this.fb.nonNullable.group(
     {
@@ -156,7 +151,7 @@ export class RegistroScreen {
     this.showErrorModal = false;
   }
 
-  onSubmit(): void {
+  async onSubmit(): Promise<void> {
     if (this.registroForm.invalid) {
       this.registroForm.markAllAsTouched();
       this.modalErrors = this.collectFormErrors();
@@ -164,10 +159,20 @@ export class RegistroScreen {
       // Se mantiene en /registro para que el usuario corrija los errores
       return;
     }
+    if (this.submitting) return;
 
-    const nuevoJugador = this.registroForm.getRawValue();
-    console.log('Nuevo personaje registrado:', nuevoJugador);
+    this.submitting = true;
+    const { username, password, avatarId } = this.registroForm.getRawValue();
+    const result = await this.auth.register({ username, password, avatarId });
+    this.submitting = false;
 
-    this.router.navigate(['/login']);
+    if (result.ok) {
+      // La cuenta queda con sesión iniciada: se entra directo al mapa (un paso menos)
+      this.router.navigate(['/menu']);
+    } else {
+      this.modalErrors = [result.error];
+      this.showErrorModal = true;
+      this.cdr.markForCheck();
+    }
   }
 }
